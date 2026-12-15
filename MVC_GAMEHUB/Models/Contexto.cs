@@ -6,13 +6,30 @@ namespace MVC_GAMEHUB.Models
     {
         public Contexto(DbContextOptions<Contexto> options) : base(options)
         {
-
         }
 
         public DbSet<Usuario> Usuarios { get; set; }
-
         public DbSet<Jogo> Jogos { get; set; }
         public DbSet<Pedido> Pedidos { get; set; }
         public DbSet<PedidoItem> PedidoItens { get; set; }
+        public DbSet<Conquista> Conquistas { get; set; }
+        public DbSet<UsuarioConquista> UsuarioConquistas { get; set; }
+        public DbSet<TempoJogo> TemposJogo { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Jogo>().Property(j => j.Preco).HasColumnType("decimal(18,2)");
+            modelBuilder.Entity<Jogo>().Property(j => j.TamanhoGb).HasColumnType("decimal(6,2)");
+            modelBuilder.Entity<Pedido>().Property(p => p.Total).HasColumnType("decimal(18,2)");
+            modelBuilder.Entity<PedidoItem>().Property(i => i.Preco).HasColumnType("decimal(18,2)");
+
+            modelBuilder.Entity<TempoJogo>()
+                .HasIndex(t => new { t.UsuarioId, t.JogoId })
+                .IsUnique();
+
+            modelBuilder.Entity<UsuarioConquista>()
+                .HasIndex(u => new { u.UsuarioId, u.ConquistaId })
+                .IsUnique();
+        }
     }
 }

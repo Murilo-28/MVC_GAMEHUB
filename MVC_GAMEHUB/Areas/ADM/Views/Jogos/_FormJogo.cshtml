@@ -1,0 +1,137 @@
+﻿@model Jogo
+
+<style>
+    .gh-form {
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 14px;
+        padding: 24px;
+        max-width: 900px;
+    }
+
+    .gh-form-grade {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+        .gh-form-grade .largo {
+            grid-column: 1 / -1;
+        }
+
+    .gh-form-secao {
+        grid-column: 1 / -1;
+        margin-top: 8px;
+        padding-top: 16px;
+        border-top: 1px solid var(--borda);
+        color: var(--texto);
+        font-weight: 700;
+    }
+
+    .gh-form-acoes {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-top: 24px;
+    }
+
+    .gh-previa {
+        display: none;
+        margin-top: 10px;
+        max-height: 140px;
+        border-radius: 10px;
+        border: 1px solid var(--borda);
+    }
+
+    .validation-summary-valid {
+        display: none;
+    }
+
+    @@media (max-width: 720px) {
+        .gh-form-grade {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div asp-validation-summary="ModelOnly" class="gh-alerta gh-alerta-erro"></div>
+
+<div class="gh-form-grade">
+    <div class="largo">
+        <label asp-for="Nome" class="gh-rotulo"></label>
+        <input asp-for="Nome" class="form-control" maxlength="120" placeholder="Ex.: Space Runner" />
+        <span asp-validation-for="Nome" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label for="Categoria" class="gh-rotulo">Categoria</label>
+        <partial name="_SeletorCategoria" model="@(Model.Categoria ?? "")" />
+        <span asp-validation-for="Categoria" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label asp-for="Preco" class="gh-rotulo"></label>
+        <input asp-for="Preco" class="form-control" inputmode="decimal" placeholder="29,90" />
+        <span asp-validation-for="Preco" class="text-danger"></span>
+    </div>
+
+    <div class="largo">
+        <label asp-for="ImagemUrl" class="gh-rotulo"></label>
+        <input asp-for="ImagemUrl" class="form-control" placeholder="https://..." />
+        <span asp-validation-for="ImagemUrl" class="text-danger"></span>
+        <img id="previa" class="gh-previa" alt="Prévia da imagem" />
+    </div>
+
+    <div class="gh-form-secao">Especificações (aparecem na biblioteca do usuário)</div>
+
+    <div>
+        <label asp-for="Desenvolvedora" class="gh-rotulo"></label>
+        <input asp-for="Desenvolvedora" class="form-control" maxlength="120" />
+        <span asp-validation-for="Desenvolvedora" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label asp-for="AnoLancamento" class="gh-rotulo"></label>
+        <input asp-for="AnoLancamento" class="form-control" inputmode="numeric" placeholder="2024" />
+        <span asp-validation-for="AnoLancamento" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label asp-for="TamanhoGb" class="gh-rotulo"></label>
+        <input asp-for="TamanhoGb" class="form-control" inputmode="decimal" placeholder="12,5" />
+        <span asp-validation-for="TamanhoGb" class="text-danger"></span>
+    </div>
+
+    <div class="largo">
+        <label asp-for="Descricao" class="gh-rotulo"></label>
+        <textarea asp-for="Descricao" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Descricao" class="text-danger"></span>
+    </div>
+
+    <div class="largo">
+        <label asp-for="RequisitosMinimos" class="gh-rotulo"></label>
+        <textarea asp-for="RequisitosMinimos" class="form-control" rows="3" placeholder="Ex.: Windows 10, 8 GB de RAM, placa de vídeo com 2 GB"></textarea>
+        <span asp-validation-for="RequisitosMinimos" class="text-danger"></span>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var campo = document.getElementById('ImagemUrl');
+        var previa = document.getElementById('previa');
+
+        function atualizar() {
+            var valor = campo.value.trim();
+            if (valor.indexOf('https://') === 0) {
+                previa.src = valor;
+                previa.style.display = 'block';
+            } else {
+                previa.style.display = 'none';
+            }
+        }
+
+        previa.addEventListener('error', function () { previa.style.display = 'none'; });
+        campo.addEventListener('input', atualizar);
+        atualizar();
+    })();
+</script>

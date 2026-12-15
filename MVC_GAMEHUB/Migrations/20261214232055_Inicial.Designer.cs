@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace MVC_GAMEHUB.Migrations
 {
     [DbContext(typeof(Contexto))]
-    [Migration("20260702223859_AdicionarUsuarioIdNoPedido")]
-    partial class AdicionarUsuarioIdNoPedido
+    [Migration("20261214232055_Inicial")]
+    partial class Inicial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -25,6 +25,34 @@ namespace MVC_GAMEHUB.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("MVC_GAMEHUB.Models.Conquista", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Descricao")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("JogoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Pontos")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JogoId");
+
+                    b.ToTable("Conquistas");
+                });
+
             modelBuilder.Entity("MVC_GAMEHUB.Models.Jogo", b =>
                 {
                     b.Property<int>("Id")
@@ -34,9 +62,18 @@ namespace MVC_GAMEHUB.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("AnoLancamento")
+                        .HasColumnType("int");
+
                     b.Property<string>("Categoria")
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("Categoria");
+
+                    b.Property<string>("Descricao")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Desenvolvedora")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ImagemUrl")
                         .HasColumnType("nvarchar(max)")
@@ -49,6 +86,12 @@ namespace MVC_GAMEHUB.Migrations
                     b.Property<decimal>("Preco")
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("Preco");
+
+                    b.Property<string>("RequisitosMinimos")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("TamanhoGb")
+                        .HasColumnType("decimal(6,2)");
 
                     b.HasKey("Id");
 
@@ -100,6 +143,10 @@ namespace MVC_GAMEHUB.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("JogoId")
+                        .HasColumnType("int")
+                        .HasColumnName("JogoId");
+
                     b.Property<string>("JogoImagemUrl")
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("JogoImagemUrl");
@@ -122,6 +169,34 @@ namespace MVC_GAMEHUB.Migrations
                     b.HasIndex("PedidoId");
 
                     b.ToTable("PedidoItens");
+                });
+
+            modelBuilder.Entity("MVC_GAMEHUB.Models.TempoJogo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("JogoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Minutos")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UltimaSessao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId", "JogoId")
+                        .IsUnique();
+
+                    b.ToTable("TemposJogo");
                 });
 
             modelBuilder.Entity("MVC_GAMEHUB.Models.Usuario", b =>
@@ -168,6 +243,44 @@ namespace MVC_GAMEHUB.Migrations
                     b.ToTable("Usuarios");
                 });
 
+            modelBuilder.Entity("MVC_GAMEHUB.Models.UsuarioConquista", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ConquistaId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DataDesbloqueio")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConquistaId");
+
+                    b.HasIndex("UsuarioId", "ConquistaId")
+                        .IsUnique();
+
+                    b.ToTable("UsuarioConquistas");
+                });
+
+            modelBuilder.Entity("MVC_GAMEHUB.Models.Conquista", b =>
+                {
+                    b.HasOne("MVC_GAMEHUB.Models.Jogo", "Jogo")
+                        .WithMany("Conquistas")
+                        .HasForeignKey("JogoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Jogo");
+                });
+
             modelBuilder.Entity("MVC_GAMEHUB.Models.PedidoItem", b =>
                 {
                     b.HasOne("MVC_GAMEHUB.Models.Pedido", "Pedido")
@@ -177,6 +290,22 @@ namespace MVC_GAMEHUB.Migrations
                         .IsRequired();
 
                     b.Navigation("Pedido");
+                });
+
+            modelBuilder.Entity("MVC_GAMEHUB.Models.UsuarioConquista", b =>
+                {
+                    b.HasOne("MVC_GAMEHUB.Models.Conquista", "Conquista")
+                        .WithMany()
+                        .HasForeignKey("ConquistaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Conquista");
+                });
+
+            modelBuilder.Entity("MVC_GAMEHUB.Models.Jogo", b =>
+                {
+                    b.Navigation("Conquistas");
                 });
 
             modelBuilder.Entity("MVC_GAMEHUB.Models.Pedido", b =>

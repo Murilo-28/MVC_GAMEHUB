@@ -1,0 +1,494 @@
+:root {
+    --fundo: #0f0f1a;
+    --card: #1a0f2e;
+    --borda: #3a2060;
+    --texto: #e0d0ff;
+    --texto-fraco: #a89cc8;
+    --destaque: #7c4dff;
+    --botao: #5c2d91;
+    --erro: #ff8a8a;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--fundo);
+    color: var(--texto);
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+}
+
+a {
+    color: var(--destaque);
+    text-decoration: none;
+}
+
+    a:hover {
+        color: #c9b8ff;
+    }
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--texto);
+}
+
+.text-muted {
+    color: var(--texto-fraco) !important;
+}
+
+hr {
+    border-color: var(--borda);
+    opacity: 1;
+}
+
+/* ---------- Conteúdo (cresce e empurra o rodapé para baixo) ---------- */
+.gh-main {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 20px 40px;
+}
+
+/* ---------- Menu superior ---------- */
+.gh-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(26, 15, 46, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--borda);
+}
+
+.gh-nav-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.gh-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--texto) !important;
+}
+
+.gh-logo-icone {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #7c4dff, #5c2d91);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.gh-links {
+    display: flex;
+    gap: 6px;
+    flex: 1;
+    overflow-x: auto;
+}
+
+    .gh-links a {
+        color: var(--texto-fraco);
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+        .gh-links a:hover {
+            background: rgba(124, 77, 255, 0.15);
+            color: var(--texto);
+        }
+
+        .gh-links a.ativo {
+            background: rgba(124, 77, 255, 0.25);
+            color: #fff;
+        }
+
+.gh-badge {
+    display: inline-block;
+    min-width: 20px;
+    padding: 1px 6px;
+    margin-left: 6px;
+    border-radius: 10px;
+    background: var(--destaque);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.gh-usuario {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.gh-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--botao);
+    border: 1px solid var(--destaque);
+    color: var(--texto);
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gh-nome {
+    color: var(--texto);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.gh-selo-adm {
+    background: rgba(124, 77, 255, 0.2);
+    border: 1px solid var(--destaque);
+    color: #c9b8ff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
+}
+
+.gh-sair {
+    color: var(--erro) !important;
+    border: 1px solid #7c2d2d;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+    .gh-sair:hover {
+        background: rgba(255, 138, 138, 0.1);
+    }
+
+/* ---------- Rodapé colado embaixo ---------- */
+.gh-footer {
+    flex-shrink: 0;
+    background: var(--card);
+    border-top: 1px solid var(--borda);
+    color: var(--texto-fraco);
+    font-size: 13px;
+}
+
+.gh-footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.gh-footer strong {
+    color: var(--texto);
+    letter-spacing: 1px;
+}
+
+/* ---------- Componentes reutilizáveis ---------- */
+.gh-titulo {
+    font-size: 28px;
+    font-weight: 800;
+    margin: 0 0 4px;
+}
+
+.gh-subtitulo {
+    color: var(--texto-fraco);
+    margin: 0 0 24px;
+}
+
+.gh-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.gh-card {
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.gh-btn {
+    display: inline-block;
+    background: linear-gradient(90deg, #7c4dff, #5c2d91);
+    color: #fff !important;
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+    .gh-btn:hover {
+        filter: brightness(1.1);
+    }
+
+/* ---------- Ajustes do Bootstrap para o tema escuro ---------- */
+.form-control, .form-select {
+    background: var(--fundo);
+    color: var(--texto);
+    border: 1px solid #4a2d7a;
+}
+
+    .form-control:focus, .form-select:focus {
+        background: var(--fundo);
+        color: var(--texto);
+        border-color: var(--destaque);
+        box-shadow: 0 0 0 0.2rem rgba(124, 77, 255, 0.25);
+    }
+
+    .form-control::placeholder {
+        color: var(--texto-fraco);
+    }
+
+.text-danger {
+    color: var(--erro) !important;
+}
+
+.table {
+    --bs-table-color: var(--texto);
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--borda);
+    --bs-table-striped-bg: rgba(124, 77, 255, 0.06);
+    --bs-table-hover-bg: rgba(124, 77, 255, 0.12);
+}
+
+.btn-primary {
+    background: var(--botao);
+    border-color: var(--destaque);
+}
+
+    .btn-primary:hover {
+        background: var(--destaque);
+        border-color: var(--destaque);
+    }
+
+/* ---------- Alertas ---------- */
+.gh-alerta {
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    font-size: 14px;
+    border: 1px solid;
+}
+
+.gh-alerta-sucesso {
+    background: rgba(110, 231, 168, 0.1);
+    border-color: rgba(110, 231, 168, 0.4);
+    color: #6ee7a8;
+}
+
+.gh-alerta-aviso {
+    background: rgba(255, 184, 77, 0.1);
+    border-color: rgba(255, 184, 77, 0.4);
+    color: #ffb84d;
+}
+
+.gh-alerta-erro {
+    background: #2d1a2e;
+    border-color: #7c2d2d;
+    color: var(--erro);
+}
+
+.gh-vazio {
+    text-align: center;
+    color: var(--texto-fraco);
+    padding: 60px 20px;
+    border: 1px dashed var(--borda);
+    border-radius: 14px;
+}
+
+/* ---------- Filtros ---------- */
+.gh-filtros {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 24px;
+}
+
+.gh-rotulo {
+    display: block;
+    color: var(--texto-fraco);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 4px;
+}
+
+.gh-filtros-acoes {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.gh-link-limpar {
+    color: var(--texto-fraco);
+    font-size: 13px;
+}
+
+.gh-check {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--texto-fraco);
+    font-size: 13px;
+}
+
+    .gh-check label {
+        cursor: pointer;
+        margin: 0;
+    }
+
+/* ---------- Cartão de jogo ---------- */
+.gh-jogo {
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.15s, border-color 0.15s;
+}
+
+    .gh-jogo:hover {
+        transform: translateY(-3px);
+        border-color: var(--destaque);
+    }
+
+.gh-capa {
+    position: relative;
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    overflow: hidden;
+}
+
+    .gh-capa img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+.gh-selo-comprado {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(110, 231, 168, 0.95);
+    color: #0a2a1a;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 20px;
+}
+
+.gh-jogo-corpo {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px 14px;
+    flex: 1;
+}
+
+.gh-jogo-info {
+    min-width: 0;
+}
+
+.gh-jogo-nome {
+    display: block;
+    color: var(--texto);
+    font-weight: 700;
+    font-size: 16px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gh-jogo-meta {
+    color: var(--texto-fraco);
+    font-size: 12px;
+    margin-top: 2px;
+}
+
+.gh-jogo-preco {
+    color: var(--destaque);
+    font-weight: 800;
+    font-size: 17px;
+    margin-top: 8px;
+}
+
+.gh-btn-carrinho {
+    flex-shrink: 0;
+    min-width: 46px;
+    height: 44px;
+    padding: 0 10px;
+    border-radius: 12px;
+    border: 0;
+    cursor: pointer;
+    background: linear-gradient(135deg, #7c4dff, #5c2d91);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .gh-btn-carrinho:hover {
+        filter: brightness(1.15);
+        color: #fff;
+    }
+
+    .gh-btn-carrinho.estado {
+        background: var(--fundo);
+        border: 1px solid var(--borda);
+        color: var(--texto-fraco);
+        font-size: 11px;
+        height: 34px;
+        border-radius: 20px;
+        cursor: default;
+    }
+
+a.gh-btn-carrinho.estado {
+    cursor: pointer;
+}

@@ -1,90 +1,244 @@
-﻿@model IEnumerable<MVC_GAMEHUB.Models.Pedido>
+﻿@model ComprasViewModel
 @{
     ViewData["Title"] = "Compras";
-    Layout = "~/Views/Shared/_Layout.cshtml";   
-    var total = Model.Sum(p => p.Total);
+
+    (string Texto, string Css) Badge(decimal? variacao, decimal atual, decimal anterior)
+    {
+        if (atual == 0 && anterior == 0) return ("sem vendas", "neutro");
+        if (variacao == null) return ("novo (antes: 0)", "alta");
+        if (variacao > 0) return ($"▲ {variacao:0.#}% melhor", "alta");
+        if (variacao < 0) return ($"▼ {Math.Abs(variacao.Value):0.#}% pior", "baixa");
+        return ("= igual", "neutro");
+    }
+
+    var badgeJogosDia = Badge(Model.VariacaoJogosDia, Model.Hoje.Jogos, Model.Ontem.Jogos);
+    var badgeFatDia = Badge(Model.VariacaoFaturamentoDia, Model.Hoje.Faturamento, Model.Ontem.Faturamento);
+    var indiceMes = 0;
 }
 
-<div class="container mt-4">
+<style>
+    .gc-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+        margin-bottom: 32px;
+    }
 
-    <h2 style="color:#c9b8ff; margin-bottom:24px;">Compras dos Clientes</h2>
+    .gc-card {
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 14px;
+        padding: 18px;
+    }
 
-    <!-- Cards de resumo -->
-    <div class="row mb-4">
-        <div class="col-md-3">
-            <div style="background:#1a0f2e; border:1px solid #3a2060; border-radius:6px; padding:20px; text-align:center;">
-                <div style="color:#a78bfa; font-size:32px; font-weight:800;">@Model.Count()</div>
-                <div style="color:#6a5a8a; font-size:12px; margin-top:4px;">Total de Pedidos</div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div style="background:#1a0f2e; border:1px solid #3a2060; border-radius:6px; padding:20px; text-align:center;">
-                <div style="color:#6fcf6f; font-size:32px; font-weight:800;">@Model.Sum(p => p.Itens.Count)</div>
-                <div style="color:#6a5a8a; font-size:12px; margin-top:4px;">Jogos Vendidos</div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div style="background:#1a0f2e; border:1px solid #3a2060; border-radius:6px; padding:20px; text-align:center;">
-                <div style="color:#a78bfa; font-size:32px; font-weight:800;">R$ @total.ToString("F2")</div>
-                <div style="color:#6a5a8a; font-size:12px; margin-top:4px;">Receita Total</div>
-            </div>
+    .gc-rotulo {
+        color: var(--texto-fraco);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+    }
+
+    .gc-valor {
+        font-size: 32px;
+        font-weight: 800;
+        margin-top: 6px;
+        color: var(--texto);
+    }
+
+        .gc-valor small {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--texto-fraco);
+        }
+
+    .gc-sub {
+        color: var(--texto-fraco);
+        font-size: 13px;
+        margin-top: 4px;
+    }
+
+    .gc-comp {
+        margin-top: 12px;
+        font-size: 13px;
+        color: var(--texto-fraco);
+    }
+
+    .gc-badge {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+        .gc-badge.alta {
+            background: rgba(110, 231, 168, 0.15);
+            color: #6ee7a8;
+        }
+
+        .gc-badge.baixa {
+            background: rgba(255, 138, 138, 0.15);
+            color: var(--erro);
+        }
+
+        .gc-badge.neutro {
+            background: rgba(168, 156, 200, 0.15);
+            color: var(--texto-fraco);
+        }
+
+    .gc-ano {
+        margin: 32px 0 12px;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+        .gc-ano h2 {
+            font-size: 24px;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .gc-ano span {
+            color: var(--texto-fraco);
+            font-size: 14px;
+        }
+
+    .gc-mes {
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 14px;
+        margin-bottom: 12px;
+        overflow: hidden;
+    }
+
+        .gc-mes > summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+            .gc-mes > summary::-webkit-details-marker {
+                display: none;
+            }
+
+    .gc-mes-nome {
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--texto);
+    }
+
+    .gc-mes-info {
+        color: var(--texto-fraco);
+        font-size: 13px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .gc-mes-corpo {
+        padding: 0 18px 18px;
+        overflow-x: auto;
+    }
+</style>
+
+<h1 class="gh-titulo">Compras</h1>
+<p class="gh-subtitulo">Vendas da loja, comparadas com o dia anterior e organizadas por mês e ano.</p>
+
+<div class="gc-cards">
+    <div class="gc-card">
+        <div class="gc-rotulo">Jogos vendidos hoje</div>
+        <div class="gc-valor">@Model.Hoje.Jogos <small>@(Model.Hoje.Jogos == 1 ? "jogo" : "jogos")</small></div>
+        <div class="gc-sub">@Model.Hoje.Pedidos @(Model.Hoje.Pedidos == 1 ? "pedido" : "pedidos")</div>
+        <div class="gc-comp">
+            Ontem: @Model.Ontem.Jogos ·
+            <span class="gc-badge @badgeJogosDia.Css">@badgeJogosDia.Texto</span>
         </div>
     </div>
 
-    @if (!Model.Any())
-    {
-        <div style="text-align:center; padding:60px 0;">
-            <div style="font-size:48px; margin-bottom:16px;">🛒</div>
-            <div style="color:#6a5a8a; font-size:16px;">Nenhuma compra realizada ainda.</div>
+    <div class="gc-card">
+        <div class="gc-rotulo">Faturamento de hoje</div>
+        <div class="gc-valor">@Model.Hoje.Faturamento.ToString("C")</div>
+        <div class="gc-sub">Total vendido no dia</div>
+        <div class="gc-comp">
+            Ontem: @Model.Ontem.Faturamento.ToString("C") ·
+            <span class="gc-badge @badgeFatDia.Css">@badgeFatDia.Texto</span>
         </div>
-    }
-    else
-    {
-        <div style="background:#1a0f2e; border:1px solid #3a2060; border-radius:6px; overflow:hidden;">
-            @foreach (var pedido in Model)
-            {
-                <!-- Cabeçalho do pedido -->
-                <div style="padding:16px 20px; border-bottom:1px solid #3a2060; display:flex; align-items:center; gap:16px; flex-wrap:wrap;"
-                     onmouseover="this.style.background='#120a24';"
-                     onmouseout="this.style.background='transparent';">
+    </div>
 
-                    <!-- Avatar + nome -->
-                    <div style="display:flex; align-items:center; gap:10px; min-width:160px;">
-                        <div style="width:36px; height:36px; border-radius:50%; background:#5c2d91; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; color:#e0d0ff; border:2px solid #7c4dff; flex-shrink:0;">
-                            @pedido.UsuarioNome[0]
-                        </div>
-                        <div>
-                            <div style="color:#c9b8ff; font-size:13px; font-weight:600;">@pedido.UsuarioNome</div>
-                            <div style="color:#6a5a8a; font-size:11px;">Pedido #@pedido.Id</div>
-                        </div>
-                    </div>
-
-                    <!-- Jogos comprados -->
-                    <div style="flex:1; display:flex; gap:8px; flex-wrap:wrap;">
-                        @foreach (var item in pedido.Itens)
-                        {
-                            <div style="display:flex; align-items:center; gap:10px; background:#120a24; border:1px solid #3a2060; border-radius:6px; padding:8px 12px;">
-                                <img src="@(string.IsNullOrEmpty(item.JogoImagemUrl) ? "/images/no-image.jpg" : item.JogoImagemUrl)"
-                                     style="width:80px; height:50px; object-fit:cover; border-radius:4px; border:1px solid #3a2060;" />
-                                <div>
-                                    <div style="color:#c9b8ff; font-size:13px; font-weight:600;">@item.JogoNome</div>
-                                    <div style="color:#a78bfa; font-size:12px; font-weight:700;">R$ @item.Preco.ToString("F2")</div>
-                                </div>
-                            </div>
-                        }
-                    </div>
-
-                    <!-- Pagamento + total + data -->
-                    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px; min-width:130px;">
-                        <span style="color:#a78bfa; font-size:16px; font-weight:800;">R$ @pedido.Total.ToString("F2")</span>
-                        <span style="background:#1e1040; color:#c9b8ff; border:1px solid #3a2060; padding:2px 8px; border-radius:20px; font-size:10px; font-weight:600;">
-                            @pedido.FormaPagamento.ToUpper()
-                        </span>
-                        <span style="color:#6a5a8a; font-size:11px;">@pedido.DataPedido.ToString("dd/MM/yyyy HH:mm")</span>
-                    </div>
-
-                </div>
-            }
-        </div>
-    }
+    <div class="gc-card">
+        <div class="gc-rotulo">Total geral</div>
+        <div class="gc-valor">@Model.Total.Faturamento.ToString("C")</div>
+        <div class="gc-sub">@Model.Total.Jogos jogos vendidos em @Model.Total.Pedidos @(Model.Total.Pedidos == 1 ? "pedido" : "pedidos")</div>
+    </div>
 </div>
+
+@if (!Model.Anos.Any())
+{
+    <div class="gh-vazio">Ainda não há compras registradas.</div>
+}
+
+@foreach (var ano in Model.Anos)
+{
+    <div class="gc-ano">
+        <h2>@ano.Ano</h2>
+        <span>@ano.Resumo.Jogos jogos · @ano.Resumo.Faturamento.ToString("C")</span>
+    </div>
+
+    foreach (var mes in ano.Meses)
+    {
+        var aberto = indiceMes == 0;
+        indiceMes++;
+        var bJogos = Badge(mes.VariacaoJogos, mes.Resumo.Jogos, mes.Anterior.Jogos);
+        var bFat = Badge(mes.VariacaoFaturamento, mes.Resumo.Faturamento, mes.Anterior.Faturamento);
+
+        <details class="gc-mes" open="@aberto">
+            <summary>
+                <span class="gc-mes-nome">@mes.Nome de @mes.Ano</span>
+                <span class="gc-mes-info">
+                    <span>@mes.Resumo.Jogos @(mes.Resumo.Jogos == 1 ? "jogo" : "jogos")</span>
+                    <span>@mes.Resumo.Faturamento.ToString("C")</span>
+                    <span class="gc-badge @bJogos.Css" title="Jogos vendidos em relação ao mês anterior">@bJogos.Texto</span>
+                    <span class="gc-badge @bFat.Css" title="Faturamento em relação ao mês anterior">💰 @bFat.Texto</span>
+                </span>
+            </summary>
+
+            <div class="gc-mes-corpo">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Data</th>
+                            <th>Cliente</th>
+                            <th>Jogos</th>
+                            <th>Pagamento</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in mes.Pedidos)
+                        {
+                            <tr>
+                                <td>@p.Id</td>
+                                <td>@p.DataPedido.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@p.UsuarioNome</td>
+                                <td>@string.Join(", ", p.Itens.Select(i => i.JogoNome))</td>
+                                <td>@p.FormaPagamento</td>
+                                <td class="text-end">@p.Total.ToString("C")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    }
+}

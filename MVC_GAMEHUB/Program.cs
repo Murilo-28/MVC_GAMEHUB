@@ -1,5 +1,5 @@
-﻿
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Localization;
 using MVC_GAMEHUB.Models;
 using System.Globalization;
 
@@ -7,43 +7,43 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 
-builder.Services.AddDistributedMemoryCache();
-builder.Services.AddSession();
-
-// Permite que o React Native Web acesse a API
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("ReactNativeWeb", policy =>
-    {
-        policy.WithOrigins("http://localhost:8081")
-              .AllowAnyHeader()
-              .AllowAnyMethod();
-    });
-});
-
-// Conexão configurada fora do código
-var connectionString = builder.Configuration
-    .GetConnectionString("DefaultConnection");
-
-if (string.IsNullOrEmpty(connectionString))
-{
-    throw new InvalidOperationException(
-        "A string de conexão DefaultConnection não foi configurada.");
-}
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' não encontrada.");
 
 builder.Services.AddDbContext<Contexto>(options =>
     options.UseSqlServer(connectionString));
 
-var cultureInfo = new CultureInfo("pt-BR");
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
 
+var cultureInfo = new CultureInfo("pt-BR");
 CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
 CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
 
 var app = builder.Build();
 
+using (var escopo = app.Services.CreateScope())
+{
+    try
+    {
+        var db = escopo.ServiceProvider.GetRequiredService<Contexto>();
+        var config = escopo.ServiceProvider.GetRequiredService<IConfiguration>();
+        await AdminPadrao.GarantirAsync(db, config);
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogWarning(ex, "Não foi possível garantir o administrador padrão.");
+    }
+}
+
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler("/Logins/Error");
     app.UseHsts();
 }
 
@@ -51,33 +51,27 @@ app.UseHttpsRedirection();
 
 app.UseRequestLocalization(new RequestLocalizationOptions
 {
-    DefaultRequestCulture =
-        new Microsoft.AspNetCore.Localization.RequestCulture(cultureInfo),
-
+    DefaultRequestCulture = new RequestCulture(cultureInfo),
     SupportedCultures = new[] { cultureInfo },
     SupportedUICultures = new[] { cultureInfo }
 });
 
 app.UseRouting();
 
-app.UseCors("ReactNativeWeb");
-
 app.UseSession();
-app.UseAuthorization();
 
-// Permite acessar Controllers com rotas da API,
-// por exemplo: /api/jogos
-app.MapControllers();
+app.UseAuthorization();
 
 app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "areas",
-    pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
+    pattern: "{area:exists}/{controller=Jogos}/{action=Loja}/{id?}"
+).WithStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Logins}/{action=TelaDeLogin}/{id?}")
-    .WithStaticAssets();
+    pattern: "{controller=Logins}/{action=TelaDeLogin}/{id?}"
+).WithStaticAssets();
 
 app.Run();

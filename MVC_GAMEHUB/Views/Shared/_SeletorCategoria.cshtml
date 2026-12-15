@@ -1,0 +1,128 @@
+﻿@model string
+@using MVC_GAMEHUB.Models
+@{
+    var atual = Model ?? "";
+}
+
+<style>
+    .gh-select {
+        position: relative;
+    }
+
+    .gh-select-input {
+        cursor: pointer;
+    }
+
+    .gh-select-painel {
+        position: absolute;
+        z-index: 50;
+        left: 0;
+        right: 0;
+        top: calc(100% + 6px);
+        background: var(--card);
+        border: 1px solid var(--destaque);
+        border-radius: 12px;
+        padding: 10px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .gh-select-lista {
+        list-style: none;
+        margin: 10px 0 0;
+        padding: 0;
+        max-height: 240px;
+        overflow-y: auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+        gap: 6px;
+    }
+
+        .gh-select-lista li {
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: var(--fundo);
+            border: 1px solid var(--borda);
+            color: var(--texto);
+            font-size: 13px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+            .gh-select-lista li:hover {
+                border-color: var(--destaque);
+            }
+
+            .gh-select-lista li.ativo {
+                background: var(--botao);
+                border-color: var(--destaque);
+            }
+</style>
+
+<div class="gh-select" id="ghCategoria">
+    <input type="text" id="Categoria" name="Categoria" class="form-control gh-select-input"
+           value="@atual" placeholder="Clique para escolher a categoria" readonly autocomplete="off" />
+
+    <div class="gh-select-painel" hidden>
+        <input type="text" class="form-control gh-select-busca" placeholder="Buscar categoria..." autocomplete="off" />
+        <ul class="gh-select-lista">
+            @foreach (var c in Categorias.Todas.OrderBy(x => x))
+            {
+                <li data-valor="@c" class="@(c == atual ? "ativo" : "")">@c</li>
+            }
+        </ul>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var raiz = document.getElementById('ghCategoria');
+        var campo = raiz.querySelector('.gh-select-input');
+        var painel = raiz.querySelector('.gh-select-painel');
+        var busca = raiz.querySelector('.gh-select-busca');
+        var itens = raiz.querySelectorAll('.gh-select-lista li');
+
+        function filtrar(texto) {
+            texto = texto.toLowerCase();
+            itens.forEach(function (li) {
+                li.hidden = li.textContent.toLowerCase().indexOf(texto) === -1;
+            });
+        }
+
+        function abrir() {
+            painel.hidden = false;
+            busca.value = '';
+            filtrar('');
+            busca.focus();
+        }
+
+        function fechar() {
+            painel.hidden = true;
+        }
+
+        campo.addEventListener('click', function () {
+            if (painel.hidden) { abrir(); } else { fechar(); }
+        });
+
+        busca.addEventListener('input', function () {
+            filtrar(busca.value);
+        });
+
+        busca.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); }
+            if (e.key === 'Escape') { fechar(); }
+        });
+
+        itens.forEach(function (li) {
+            li.addEventListener('click', function () {
+                campo.value = li.dataset.valor;
+                itens.forEach(function (x) { x.classList.remove('ativo'); });
+                li.classList.add('ativo');
+                fechar();
+            });
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!raiz.contains(e.target)) { fechar(); }
+        });
+    })();
+</script>

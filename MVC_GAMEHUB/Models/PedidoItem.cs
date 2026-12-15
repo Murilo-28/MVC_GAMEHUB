@@ -11,15 +11,18 @@ namespace MVC_GAMEHUB.Models
         [Column("PedidoId")]
         public int PedidoId { get; set; }
 
+        public Pedido Pedido { get; set; } = null!;
+
+        [Column("JogoId")]
+        public int? JogoId { get; set; }
+
         [Column("JogoNome")]
-        public string JogoNome { get; set; }
+        public string JogoNome { get; set; } = "";
 
         [Column("JogoImagemUrl")]
         public string? JogoImagemUrl { get; set; }
 
         [Column("Preco")]
         public decimal Preco { get; set; }
-
-        public Pedido Pedido { get; set; }
     }
 }
