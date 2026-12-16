@@ -15,6 +15,8 @@ namespace MVC_GAMEHUB.Models
         public DbSet<Conquista> Conquistas { get; set; }
         public DbSet<UsuarioConquista> UsuarioConquistas { get; set; }
         public DbSet<TempoJogo> TemposJogo { get; set; }
+        public DbSet<Amizade> Amizades { get; set; }
+        public DbSet<Mensagem> Mensagens { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -30,6 +32,14 @@ namespace MVC_GAMEHUB.Models
             modelBuilder.Entity<UsuarioConquista>()
                 .HasIndex(u => new { u.UsuarioId, u.ConquistaId })
                 .IsUnique();
+
+            modelBuilder.Entity<Amizade>().Property(a => a.Status).HasMaxLength(20);
+            modelBuilder.Entity<Amizade>().HasIndex(a => new { a.SolicitanteId, a.DestinatarioId });
+
+            modelBuilder.Entity<Mensagem>().Property(m => m.Texto).HasMaxLength(500);
+            modelBuilder.Entity<Mensagem>().Property(m => m.RemetenteNome).HasMaxLength(120);
+            modelBuilder.Entity<Mensagem>().HasIndex(m => new { m.JogoId, m.Data });
+            modelBuilder.Entity<Mensagem>().HasIndex(m => new { m.RemetenteId, m.DestinatarioId, m.Data });
         }
     }
 }

@@ -1,51 +1,121 @@
-﻿@model IEnumerable<MVC_GAMEHUB.Models.Jogo>
+﻿@model List<Jogo>
 @{
     ViewData["Title"] = "Loja";
-    Layout = "~/Views/Shared/_Layout.cshtml";
 }
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 style="color:#c9b8ff;">Loja</h2>
-        <a href="/ADM/Jogos/Create" style="background:#5c2d91; color:#e0d0ff; border:1px solid #7c4dff; padding:8px 18px; border-radius:4px; text-decoration:none; font-weight:600;">
-            + Novo Jogo
-        </a>
-    </div>
 
-    @if (!Model.Any())
-    {
-        <p style="color:#6a5a8a;">Nenhum jogo cadastrado ainda.</p>
+<style>
+    .gl-topo {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
     }
-    else
-    {
-        <div class="row">
-            @foreach (var jogo in Model)
-            {
-                <div class="col-md-3 mb-4">
-                    <a href="/ADM/Jogos/Detalhes/@jogo.Id" style="text-decoration:none; display:block;">
-                        <div style="background:#1a0f2e; border:1px solid #3a2060; border-radius:6px; overflow:hidden; transition:transform 0.2s;"
-                             onmouseover="this.style.transform='translateY(-4px)'; this.style.borderColor='#7c4dff';"
-                             onmouseout="this.style.transform='translateY(0)'; this.style.borderColor='#3a2060';">
-                            <img src="@(string.IsNullOrEmpty(jogo.ImagemUrl) ? "/images/no-image.jpg" : jogo.ImagemUrl)"
-                                 style="width:100%; height:160px; object-fit:cover;" alt="@jogo.Nome">
-                            <div style="padding:12px;">
-                                <div style="color:#c9b8ff; font-size:13px; font-weight:600; margin-bottom:4px;">@jogo.Nome</div>
-                                <div style="color:#6a5a8a; font-size:11px; margin-bottom:8px;">@jogo.Categoria</div>
-                                <div style="color:#a78bfa; font-size:14px; font-weight:700; margin-bottom:10px;">R$ @jogo.Preco.ToString("F2")</div>
-                                <div style="display:flex; gap:6px;" onclick="event.stopPropagation();">
-                                    <a href="/ADM/Jogos/Editar/@jogo.Id"
-                                       class="btn btn-sm"
-                                       style="background:#2d1f4e; color:#c9b8ff; border:1px solid #7c4dff; font-size:11px; padding:4px 10px;"
-                                       onclick="event.stopPropagation();">Editar</a>
-                                    <a href="/ADM/Jogos/Delete/@jogo.Id"
-                                       class="btn btn-sm btn-danger"
-                                       style="font-size:11px; padding:4px 10px;"
-                                       onclick="event.stopPropagation(); return confirm('Remover @jogo.Nome?')">✕</a>
-                                </div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
+
+    .gl-corpo {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .gl-acoes {
+        display: flex;
+        gap: 8px;
+        margin-top: 14px;
+    }
+
+        .gl-acoes form {
+            flex: 1;
+            margin: 0;
+        }
+
+    .gl-btn {
+        flex: 1;
+        display: block;
+        text-align: center;
+        background: transparent;
+        border: 1px solid var(--destaque);
+        color: #c9b8ff;
+        border-radius: 8px;
+        padding: 7px 12px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+        .gl-btn:hover {
+            background: rgba(124, 77, 255, 0.15);
+            color: #fff;
+        }
+
+        .gl-btn.perigo {
+            width: 100%;
+            border-color: #7c2d2d;
+            color: var(--erro);
+        }
+
+            .gl-btn.perigo:hover {
+                background: rgba(255, 138, 138, 0.1);
             }
-        </div>
-    }
+</style>
+
+<div class="gl-topo">
+    <div>
+        <h1 class="gh-titulo">Loja</h1>
+        <p class="gh-subtitulo">@Model.Count @(Model.Count == 1 ? "jogo cadastrado" : "jogos cadastrados")</p>
+    </div>
+    <a asp-area="ADM" asp-controller="Jogos" asp-action="Create" class="gh-btn">＋ Novo jogo</a>
 </div>
+
+@if (TempData["Sucesso"] != null)
+{
+    <div class="gh-alerta gh-alerta-sucesso">@TempData["Sucesso"]</div>
+}
+@if (TempData["Erro"] != null)
+{
+    <div class="gh-alerta gh-alerta-erro">@TempData["Erro"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="gh-vazio">Nenhum jogo cadastrado ainda. Clique em <strong>Novo jogo</strong> para começar.</div>
+}
+else
+{
+    <div class="gh-grid">
+        @foreach (var j in Model.OrderBy(x => x.Nome))
+        {
+            var hue = (j.Id * 57) % 360;
+
+            <div class="gh-jogo">
+                <div class="gh-capa" style="background: linear-gradient(135deg, hsl(@hue, 65%, 45%), #1a0f2e);">
+                    @if (!string.IsNullOrWhiteSpace(j.ImagemUrl))
+                    {
+                        <img src="@j.ImagemUrl" alt="@j.Nome" loading="lazy" />
+                    }
+                    else
+                    {
+                        <span>🎮</span>
+                    }
+                </div>
+
+                <div class="gh-jogo-corpo gl-corpo">
+                    <div class="gh-jogo-info">
+                        <span class="gh-jogo-nome">@j.Nome</span>
+                        <div class="gh-jogo-meta">@j.Categoria</div>
+                        <div class="gh-jogo-preco">@j.Preco.ToString("C")</div>
+                    </div>
+
+                    <div class="gl-acoes">
+                        <a asp-area="ADM" asp-controller="Jogos" asp-action="Editar" asp-route-id="@j.Id" class="gl-btn">Editar</a>
+
+                        <form asp-area="ADM" asp-controller="Jogos" asp-action="Delete" method="post"
+                              onsubmit="return confirm('Excluir este jogo? Essa ação não pode ser desfeita.');">
+                            <input type="hidden" name="id" value="@j.Id" />
+                            <button type="submit" class="gl-btn perigo">Excluir</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

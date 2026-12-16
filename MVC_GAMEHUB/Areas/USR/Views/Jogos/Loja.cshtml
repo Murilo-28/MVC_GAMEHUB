@@ -1,39 +1,194 @@
-﻿@model IEnumerable<MVC_GAMEHUB.Models.Jogo>
+﻿@model LojaViewModel
 @{
     ViewData["Title"] = "Loja";
-    Layout = "~/Views/Shared/_LayoutUser.cshtml";
+    var retorno = Context.Request.Path.ToString() + Context.Request.QueryString.ToString();
 }
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 style="color:#c9b8ff;">Loja</h2>
+<style>
+    .gh-jogo-corpo.gl-corpo {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: space-between;
+    }
+
+    .gl-comprar {
+        display: block;
+        width: 100%;
+        margin-top: 14px;
+        padding: 12px 14px;
+        border: 0;
+        border-radius: 10px;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        color: #fff;
+        cursor: pointer;
+        background: linear-gradient(90deg, #ff8a3d, #ff4d8d);
+        box-shadow: 0 6px 18px rgba(255, 77, 141, 0.35);
+        transition: transform 0.12s, filter 0.12s;
+        animation: gl-pulso 2.4s ease-in-out infinite;
+    }
+
+        .gl-comprar:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+            color: #fff;
+        }
+
+        .gl-comprar.no-carrinho {
+            background: transparent;
+            border: 1px solid #ffb84d;
+            color: #ffb84d;
+            box-shadow: none;
+            animation: none;
+        }
+
+            .gl-comprar.no-carrinho:hover {
+                background: rgba(255, 184, 77, 0.12);
+                color: #ffb84d;
+            }
+
+        .gl-comprar.comprado {
+            background: rgba(110, 231, 168, 0.12);
+            border: 1px solid rgba(110, 231, 168, 0.4);
+            color: #6ee7a8;
+            box-shadow: none;
+            animation: none;
+            cursor: default;
+        }
+
+            .gl-comprar.comprado:hover {
+                transform: none;
+                filter: none;
+                color: #6ee7a8;
+            }
+
+    @@keyframes gl-pulso {
+        0%, 100% {
+            box-shadow: 0 6px 18px rgba(255, 77, 141, 0.35);
+        }
+
+        50% {
+            box-shadow: 0 6px 28px rgba(255, 138, 61, 0.65);
+        }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .gl-comprar {
+            animation: none;
+        }
+    }
+</style>
+
+<h1 class="gh-titulo">Loja</h1>
+<p class="gh-subtitulo">@Model.TotalJogos @(Model.TotalJogos == 1 ? "jogo disponível" : "jogos disponíveis")</p>
+
+@if (TempData["Sucesso"] != null)
+{
+    <div class="gh-alerta gh-alerta-sucesso">@TempData["Sucesso"]</div>
+}
+@if (TempData["Aviso"] != null)
+{
+    <div class="gh-alerta gh-alerta-aviso">@TempData["Aviso"]</div>
+}
+
+<form method="get" asp-area="USR" asp-controller="Jogos" asp-action="Loja" class="gh-filtros">
+    <div>
+        <label for="busca" class="gh-rotulo">Buscar</label>
+        <input id="busca" name="busca" value="@Model.Busca" class="form-control" placeholder="Nome do jogo" />
     </div>
 
-    @if (!Model.Any())
-    {
-        <p style="color:#6a5a8a;">Nenhum jogo disponível ainda.</p>
-    }
-    else
-    {
-        <div class="row">
-            @foreach (var jogo in Model)
+    <div>
+        <label for="categoria" class="gh-rotulo">Categoria</label>
+        <select id="categoria" name="categoria" class="form-select" onchange="this.form.submit()">
+            <option value="">Todas</option>
+            @foreach (var c in Model.ListaCategorias)
             {
-                <div class="col-md-3 mb-4">
-                    <a href="/USR/Jogos/Detalhes/@jogo.Id" style="text-decoration:none; display:block;">
-                        <div style="background:#1a0f2e; border:1px solid #3a2060; border-radius:6px; overflow:hidden; transition:transform 0.2s;"
-                             onmouseover="this.style.transform='translateY(-4px)'; this.style.borderColor='#7c4dff';"
-                             onmouseout="this.style.transform='translateY(0)'; this.style.borderColor='#3a2060';">
-                            <img src="@(string.IsNullOrEmpty(jogo.ImagemUrl) ? "/images/no-image.jpg" : jogo.ImagemUrl)"
-                                 style="width:100%; height:160px; object-fit:cover;" alt="@jogo.Nome">
-                            <div style="padding:12px;">
-                                <div style="color:#c9b8ff; font-size:13px; font-weight:600; margin-bottom:4px;">@jogo.Nome</div>
-                                <div style="color:#6a5a8a; font-size:11px; margin-bottom:8px;">@jogo.Categoria</div>
-                                <div style="color:#a78bfa; font-size:14px; font-weight:700;">R$ @jogo.Preco.ToString("F2")</div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
+                <option value="@c" selected="@(c == Model.Categoria)">@c</option>
             }
-        </div>
-    }
-</div>
+        </select>
+    </div>
+
+    <div>
+        <label for="ordem" class="gh-rotulo">Ordenar por</label>
+        <select id="ordem" name="ordem" class="form-select" onchange="this.form.submit()">
+            <option value="nome" selected="@(Model.Ordem == "nome")">Nome (A-Z)</option>
+            <option value="nome-desc" selected="@(Model.Ordem == "nome-desc")">Nome (Z-A)</option>
+            <option value="populares" selected="@(Model.Ordem == "populares")">Mais comprados</option>
+            <option value="recentes" selected="@(Model.Ordem == "recentes")">Mais recentes</option>
+            <option value="preco-asc" selected="@(Model.Ordem == "preco-asc")">Menor preço</option>
+            <option value="preco-desc" selected="@(Model.Ordem == "preco-desc")">Maior preço</option>
+        </select>
+    </div>
+
+    <div class="gh-filtros-acoes">
+        <button type="submit" class="gh-btn">Filtrar</button>
+        <a asp-area="USR" asp-controller="Jogos" asp-action="Loja" class="gh-link-limpar">Limpar</a>
+    </div>
+
+    <div class="gh-check">
+        <input type="checkbox" id="ocultar" name="ocultarComprados" value="true" @(Model.OcultarComprados ? "checked" : "") onchange="this.form.submit()" />
+        <label for="ocultar">Ocultar jogos que já comprei</label>
+    </div>
+</form>
+
+@if (!Model.Jogos.Any())
+{
+    <div class="gh-vazio">Nenhum jogo encontrado com esses filtros.</div>
+}
+else
+{
+    <div class="gh-grid">
+        @foreach (var item in Model.Jogos)
+        {
+            var j = item.Jogo;
+            var hue = (j.Id * 57) % 360;
+
+            <div class="gh-jogo">
+                <a asp-area="USR" asp-controller="Jogos" asp-action="Detalhes" asp-route-id="@j.Id" class="gh-capa" style="background: linear-gradient(135deg, hsl(@hue, 65%, 45%), #1a0f2e);">
+                    @if (!string.IsNullOrWhiteSpace(j.ImagemUrl))
+                    {
+                        <img src="@j.ImagemUrl" alt="@j.Nome" loading="lazy" />
+                    }
+                    else
+                    {
+                        <span>🎮</span>
+                    }
+
+                    @if (item.Comprado)
+                    {
+                        <span class="gh-selo-comprado">✓ Na biblioteca</span>
+                    }
+                </a>
+
+                <div class="gh-jogo-corpo gl-corpo">
+                    <div class="gh-jogo-info">
+                        <a asp-area="USR" asp-controller="Jogos" asp-action="Detalhes" asp-route-id="@j.Id" class="gh-jogo-nome">@j.Nome</a>
+                        <div class="gh-jogo-meta">@j.Categoria</div>
+                        <div class="gh-jogo-meta">🛒 @item.Compras @(item.Compras == 1 ? "compra" : "compras")</div>
+                        <div class="gh-jogo-preco">@j.Preco.ToString("C")</div>
+                    </div>
+
+                    @if (item.Comprado)
+                    {
+                        <span class="gl-comprar comprado">✓ Na sua biblioteca</span>
+                    }
+                    else if (item.NoCarrinho)
+                    {
+                        <a asp-area="USR" asp-controller="Jogos" asp-action="Carrinho" class="gl-comprar no-carrinho">Já no carrinho · Ver carrinho</a>
+                    }
+                    else
+                    {
+                        <form asp-area="USR" asp-controller="Jogos" asp-action="AdicionarRapido" method="post">
+                            <input type="hidden" name="id" value="@j.Id" />
+                            <input type="hidden" name="retorno" value="@retorno" />
+                            <button type="submit" class="gl-comprar">Adicionar ao carrinho</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}

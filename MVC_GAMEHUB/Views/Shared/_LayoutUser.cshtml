@@ -16,6 +16,7 @@
     var naLoja = ctrl == "Jogos" && acao != "Carrinho" && acao != "FinalizarCompra";
     var noCarrinho = ctrl == "Jogos" && (acao == "Carrinho" || acao == "FinalizarCompra");
     var naBiblioteca = ctrl == "Biblioteca";
+    var nosChats = ctrl == "Chat";
 }
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -29,13 +30,12 @@
 <body>
     <header class="gh-nav">
         <div class="gh-nav-inner">
-            <a class="gh-logo" asp-area="USR" asp-controller="Jogos" asp-action="Loja">
-              </span>GAMEHUB
-            </a>
+            <a class="gh-logo" asp-area="USR" asp-controller="Jogos" asp-action="Loja">GAMEHUB</a>
 
             <nav class="gh-links">
                 <a asp-area="USR" asp-controller="Jogos" asp-action="Loja" class="@(naLoja ? "ativo" : "")">Loja</a>
                 <a asp-area="USR" asp-controller="Biblioteca" asp-action="Biblioteca" class="@(naBiblioteca ? "ativo" : "")">Biblioteca</a>
+                <a asp-area="USR" asp-controller="Chat" asp-action="Index" class="@(nosChats ? "ativo" : "")">Chats</a>
                 <a asp-area="USR" asp-controller="Jogos" asp-action="Carrinho" class="@(noCarrinho ? "ativo" : "")">
                     Carrinho
                     @if (qtd > 0)

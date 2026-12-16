@@ -46,6 +46,8 @@ namespace MVC_GAMEHUB.Areas.ADM.Controllers
             return RedirectToAction("Loja", "Jogos", new { area = "ADM" });
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
             var jogo = await _context.Jogos.FindAsync(id);
@@ -53,10 +55,13 @@ namespace MVC_GAMEHUB.Areas.ADM.Controllers
             if (jogo == null)
                 return NotFound();
 
+            var nome = jogo.Nome;
+
             _context.TemposJogo.RemoveRange(_context.TemposJogo.Where(t => t.JogoId == id));
             _context.Jogos.Remove(jogo);
             await _context.SaveChangesAsync();
 
+            TempData["Sucesso"] = $"{nome} foi excluído.";
             return RedirectToAction("Loja", "Jogos", new { area = "ADM" });
         }
 

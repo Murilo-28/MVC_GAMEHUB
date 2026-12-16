@@ -1,0 +1,533 @@
+﻿@model JogoBibliotecaViewModel
+@{
+    var jogo = Model.Jogo;
+    ViewData["Title"] = jogo.Nome;
+    var hue = (jogo.Id * 57) % 360;
+    var totalConquistas = Model.Conquistas.Count;
+    var percentual = totalConquistas == 0 ? 0 : (int)Math.Round(Model.ConquistasObtidas * 100.0 / totalConquistas);
+}
+
+<style>
+    .gd-voltar {
+        display: inline-block;
+        margin-bottom: 14px;
+        color: var(--texto-fraco);
+        font-size: 14px;
+    }
+
+    .gd-hero {
+        position: relative;
+        height: 260px;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid var(--borda);
+    }
+
+        .gd-hero img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .gd-hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(15, 15, 26, 0.95), rgba(15, 15, 26, 0.1) 65%);
+        }
+
+    .gd-hero-texto {
+        position: absolute;
+        left: 24px;
+        right: 24px;
+        bottom: 20px;
+        z-index: 1;
+    }
+
+        .gd-hero-texto h1 {
+            margin: 0 0 10px;
+            font-size: 34px;
+            font-weight: 800;
+        }
+
+    .gd-tags {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .gd-tag {
+        background: rgba(26, 15, 46, 0.85);
+        border: 1px solid var(--borda);
+        border-radius: 20px;
+        padding: 3px 12px;
+        font-size: 12px;
+        color: var(--texto);
+    }
+
+    .gd-abas {
+        display: flex;
+        gap: 6px;
+        margin: 22px 0;
+        border-bottom: 1px solid var(--borda);
+        overflow-x: auto;
+    }
+
+    .gd-aba {
+        background: transparent;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        color: var(--texto-fraco);
+        padding: 10px 16px;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+        .gd-aba:hover {
+            color: var(--texto);
+        }
+
+        .gd-aba.ativo {
+            color: #fff;
+            border-bottom-color: var(--destaque);
+        }
+
+    .gd-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 14px;
+    }
+
+    .gd-stat {
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 14px;
+        padding: 16px;
+    }
+
+    .gd-stat-rotulo {
+        color: var(--texto-fraco);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+    }
+
+    .gd-stat-valor {
+        font-size: 28px;
+        font-weight: 800;
+        margin-top: 6px;
+        color: var(--texto);
+    }
+
+        .gd-stat-valor.pequeno {
+            font-size: 18px;
+            margin-top: 12px;
+        }
+
+    .gd-stat-sub {
+        color: var(--texto-fraco);
+        font-size: 13px;
+        margin-top: 4px;
+    }
+
+    .gd-jogar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 14px;
+        padding: 18px;
+    }
+
+    .gd-jogar-titulo {
+        font-weight: 800;
+        font-size: 16px;
+        color: var(--texto);
+    }
+
+    .gd-jogar-desc {
+        color: var(--texto-fraco);
+        font-size: 13px;
+        margin-top: 4px;
+        max-width: 520px;
+    }
+
+    .gd-jogar-status {
+        color: #6ee7a8;
+        font-size: 13px;
+        margin-top: 8px;
+        min-height: 18px;
+    }
+
+    .gh-btn.parar {
+        background: #7c2d2d;
+    }
+
+    .gd-progresso {
+        margin-bottom: 18px;
+    }
+
+    .gd-progresso-topo {
+        display: flex;
+        justify-content: space-between;
+        color: var(--texto-fraco);
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
+
+    .gd-barra {
+        height: 10px;
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .gd-barra-cheia {
+        height: 100%;
+        background: linear-gradient(90deg, #7c4dff, #6ee7a8);
+    }
+
+    .gd-conquista {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 14px;
+        padding: 14px 16px;
+        margin-bottom: 10px;
+        opacity: 0.75;
+    }
+
+        .gd-conquista.ok {
+            opacity: 1;
+            border-color: rgba(110, 231, 168, 0.5);
+        }
+
+    .gd-conquista-icone {
+        font-size: 26px;
+        width: 36px;
+        text-align: center;
+    }
+
+    .gd-conquista-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .gd-conquista-titulo {
+        color: var(--texto);
+        font-weight: 700;
+    }
+
+    .gd-conquista-desc {
+        color: var(--texto-fraco);
+        font-size: 13px;
+    }
+
+    .gd-conquista-lado {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+    }
+
+    .gd-conquista-pontos {
+        color: var(--destaque);
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .gd-conquista-lado form {
+        margin: 0;
+    }
+
+    .gd-btn-teste {
+        background: transparent;
+        border: 1px dashed var(--borda);
+        color: var(--texto-fraco);
+        border-radius: 8px;
+        padding: 4px 10px;
+        font-size: 12px;
+        cursor: pointer;
+    }
+
+        .gd-btn-teste:hover {
+            border-color: var(--destaque);
+            color: var(--texto);
+        }
+
+    .gd-specs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .gd-spec {
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 12px;
+        padding: 14px 16px;
+    }
+
+        .gd-spec span {
+            display: block;
+            color: var(--texto-fraco);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .gd-spec strong {
+            display: block;
+            color: var(--texto);
+            margin-top: 4px;
+            font-size: 16px;
+        }
+
+    .gd-secao {
+        font-size: 18px;
+        font-weight: 800;
+        margin: 22px 0 8px;
+    }
+
+    .gd-texto {
+        color: var(--texto-fraco);
+        line-height: 1.6;
+        white-space: pre-line;
+    }
+</style>
+
+<a asp-area="USR" asp-controller="Biblioteca" asp-action="Biblioteca" class="gd-voltar">← Biblioteca</a>
+
+<div class="gd-hero" style="background: linear-gradient(135deg, hsl(@hue, 65%, 45%), #1a0f2e);">
+    @if (!string.IsNullOrWhiteSpace(jogo.ImagemUrl))
+    {
+        <img src="@jogo.ImagemUrl" alt="@jogo.Nome" />
+    }
+
+    <div class="gd-hero-texto">
+        <h1>@jogo.Nome</h1>
+        <div class="gd-tags">
+            @if (!string.IsNullOrWhiteSpace(jogo.Categoria))
+            {
+                <span class="gd-tag">@jogo.Categoria</span>
+            }
+            @if (!string.IsNullOrWhiteSpace(jogo.Desenvolvedora))
+            {
+                <span class="gd-tag">@jogo.Desenvolvedora</span>
+            }
+            @if (jogo.AnoLancamento.HasValue)
+            {
+                <span class="gd-tag">@jogo.AnoLancamento</span>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="gd-abas">
+    <button type="button" class="gd-aba ativo" data-aba="visao">Visão geral</button>
+    <button type="button" class="gd-aba" data-aba="conquistas">Conquistas (@Model.ConquistasObtidas/@totalConquistas)</button>
+    <button type="button" class="gd-aba" data-aba="specs">Especificações</button>
+</div>
+
+<section data-painel="visao">
+    <div class="gd-stats">
+        <div class="gd-stat">
+            <div class="gd-stat-rotulo">Tempo jogado</div>
+            <div class="gd-stat-valor" id="tempoTotal">@Formatador.Tempo(Model.Minutos)</div>
+        </div>
+
+        <div class="gd-stat">
+            <div class="gd-stat-rotulo">Última sessão</div>
+            <div class="gd-stat-valor pequeno">@(Model.UltimaSessao?.ToString("dd/MM/yyyy HH:mm") ?? "Ainda não jogou")</div>
+        </div>
+
+        <div class="gd-stat">
+            <div class="gd-stat-rotulo">Conquistas</div>
+            <div class="gd-stat-valor">@Model.ConquistasObtidas/@totalConquistas</div>
+            <div class="gd-stat-sub">@Model.PontosObtidos de @Model.PontosTotal pontos</div>
+        </div>
+
+        <div class="gd-stat">
+            <div class="gd-stat-rotulo">Comprado em</div>
+            <div class="gd-stat-valor pequeno">@Model.DataCompra.ToString("dd/MM/yyyy")</div>
+            <div class="gd-stat-sub">Valor pago: @Model.PrecoPago.ToString("C")</div>
+        </div>
+    </div>
+
+    <div class="gd-jogar">
+        <div>
+            <div class="gd-jogar-titulo">Jogar (modo teste)</div>
+            <div class="gd-jogar-desc">
+                Enquanto o jogo de verdade não registra o seu tempo, esta sessão conta os minutos
+                enquanto esta página fica aberta. O tempo é salvo a cada minuto completo.
+            </div>
+            <div id="statusSessao" class="gd-jogar-status"></div>
+        </div>
+        <button type="button" id="btnJogar" class="gh-btn">▶ Jogar</button>
+    </div>
+
+    <form id="formSessao" asp-area="USR" asp-controller="Biblioteca" asp-action="RegistrarSessao" method="post" hidden>
+        <input type="hidden" name="jogoId" value="@jogo.Id" />
+        <input type="hidden" name="minutos" value="1" />
+    </form>
+</section>
+
+<section data-painel="conquistas" hidden>
+    @if (totalConquistas == 0)
+    {
+        <div class="gh-vazio">Este jogo ainda não tem conquistas cadastradas.</div>
+    }
+    else
+    {
+        <div class="gd-progresso">
+            <div class="gd-progresso-topo">
+                <span>@Model.ConquistasObtidas de @totalConquistas desbloqueadas</span>
+                <span>@percentual%</span>
+            </div>
+            <div class="gd-barra"><div class="gd-barra-cheia" style="width:@(percentual)%"></div></div>
+        </div>
+
+        foreach (var c in Model.Conquistas)
+        {
+            <div class="gd-conquista @(c.Desbloqueada ? "ok" : "")">
+                <div class="gd-conquista-icone">@(c.Desbloqueada ? "🏆" : "🔒")</div>
+
+                <div class="gd-conquista-info">
+                    <div class="gd-conquista-titulo">@c.Conquista.Titulo</div>
+                    @if (!string.IsNullOrWhiteSpace(c.Conquista.Descricao))
+                    {
+                        <div class="gd-conquista-desc">@c.Conquista.Descricao</div>
+                    }
+                    @if (c.Desbloqueada && c.Data.HasValue)
+                    {
+                        <div class="gd-conquista-desc">Desbloqueada em @c.Data.Value.ToString("dd/MM/yyyy")</div>
+                    }
+                </div>
+
+                <div class="gd-conquista-lado">
+                    <span class="gd-conquista-pontos">@c.Conquista.Pontos pts</span>
+
+                    @if (!c.Desbloqueada && Model.ModoTeste)
+                    {
+                        <form asp-area="USR" asp-controller="Biblioteca" asp-action="DesbloquearTeste" method="post">
+                            <input type="hidden" name="conquistaId" value="@c.Conquista.Id" />
+                            <button type="submit" class="gd-btn-teste">Desbloquear (teste)</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    }
+</section>
+
+<section data-painel="specs" hidden>
+    <div class="gd-specs">
+        <div class="gd-spec">
+            <span>Desenvolvedora</span>
+            <strong>@(string.IsNullOrWhiteSpace(jogo.Desenvolvedora) ? "—" : jogo.Desenvolvedora)</strong>
+        </div>
+        <div class="gd-spec">
+            <span>Ano de lançamento</span>
+            <strong>@(jogo.AnoLancamento.HasValue? jogo.AnoLancamento.Value.ToString() : "—")</strong>
+        </div>
+        <div class="gd-spec">
+            <span>Categoria</span>
+            <strong>@(string.IsNullOrWhiteSpace(jogo.Categoria) ? "—" : jogo.Categoria)</strong>
+        </div>
+        <div class="gd-spec">
+            <span>Tamanho</span>
+            <strong>@(jogo.TamanhoGb.HasValue? jogo.TamanhoGb.Value.ToString("0.##") + " GB" : "—")</strong>
+        </div>
+    </div>
+
+    <h2 class="gd-secao">Sobre o jogo</h2>
+    <p class="gd-texto">@(string.IsNullOrWhiteSpace(jogo.Descricao) ? "Sem descrição." : jogo.Descricao)</p>
+
+    <h2 class="gd-secao">Requisitos mínimos</h2>
+    <p class="gd-texto">@(string.IsNullOrWhiteSpace(jogo.RequisitosMinimos) ? "Não informados." : jogo.RequisitosMinimos)</p>
+</section>
+
+@section Scripts {
+    <script>
+        (function () {
+            var abas = document.querySelectorAll('[data-aba]');
+            var paineis = document.querySelectorAll('[data-painel]');
+
+            abas.forEach(function (aba) {
+                aba.addEventListener('click', function () {
+                    abas.forEach(function (b) { b.classList.toggle('ativo', b === aba); });
+                    paineis.forEach(function (p) {
+                        p.hidden = p.getAttribute('data-painel') !== aba.getAttribute('data-aba');
+                    });
+                });
+            });
+
+            var alvo = location.hash.replace('#', '');
+            abas.forEach(function (aba) {
+                if (aba.getAttribute('data-aba') === alvo) { aba.click(); }
+            });
+        })();
+
+        (function () {
+            var form = document.getElementById('formSessao');
+            var botao = document.getElementById('btnJogar');
+            var status = document.getElementById('statusSessao');
+            var total = document.getElementById('tempoTotal');
+            var relogio = null;
+            var envio = null;
+            var segundos = 0;
+
+            function formatar(s) {
+                var m = Math.floor(s / 60);
+                var r = s % 60;
+                return m + ' min ' + (r < 10 ? '0' : '') + r + ' s';
+            }
+
+            function salvarMinuto() {
+                fetch(form.action, { method: 'POST', body: new FormData(form) })
+                    .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+                    .then(function (d) { total.textContent = d.texto; })
+                    .catch(function () { status.textContent = 'Não foi possível salvar o tempo agora.'; });
+            }
+
+            botao.addEventListener('click', function () {
+                if (relogio) {
+                    clearInterval(relogio);
+                    clearInterval(envio);
+                    relogio = null;
+                    envio = null;
+                    botao.textContent = '▶ Jogar';
+                    botao.classList.remove('parar');
+                    status.textContent = 'Sessão encerrada.';
+                    return;
+                }
+
+                segundos = 0;
+                botao.textContent = '■ Encerrar sessão';
+                botao.classList.add('parar');
+                status.textContent = 'Sessão em andamento: 0 min 00 s';
+
+                relogio = setInterval(function () {
+                    segundos++;
+                    status.textContent = 'Sessão em andamento: ' + formatar(segundos);
+                }, 1000);
+
+                envio = setInterval(salvarMinuto, 60000);
+            });
+        })();
+    </script>
+}

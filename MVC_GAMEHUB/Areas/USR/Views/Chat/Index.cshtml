@@ -1,0 +1,726 @@
+﻿@model ChatViewModel
+@{
+    ViewData["Title"] = "Chats";
+}
+
+<style>
+    .gc-app {
+        display: grid;
+        grid-template-columns: 330px 1fr;
+        gap: 16px;
+        height: calc(100vh - 290px);
+        min-height: 540px;
+    }
+
+    .gc-lateral, .gc-conversa {
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 14px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .gc-abas {
+        display: flex;
+        border-bottom: 1px solid var(--borda);
+    }
+
+    .gc-aba {
+        flex: 1;
+        background: transparent;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        color: var(--texto-fraco);
+        padding: 14px 10px;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+        .gc-aba:hover {
+            color: var(--texto);
+        }
+
+        .gc-aba.ativo {
+            color: #fff;
+            border-bottom-color: var(--destaque);
+        }
+
+    .gc-lista {
+        flex: 1;
+        overflow-y: auto;
+        padding: 14px;
+    }
+
+    .gc-titulo {
+        color: var(--texto-fraco);
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        margin: 16px 0 8px;
+    }
+
+        .gc-titulo:first-child {
+            margin-top: 0;
+        }
+
+    .gc-add {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+
+        .gc-add input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .gc-add button {
+            padding: 8px 14px;
+        }
+
+    .gc-linha {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 6px;
+    }
+
+        .gc-linha form {
+            margin: 0;
+        }
+
+    .gc-item {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--fundo);
+        border: 1px solid var(--borda);
+        border-radius: 10px;
+        padding: 9px 10px;
+        color: var(--texto);
+        text-align: left;
+        cursor: pointer;
+    }
+
+        .gc-item:hover {
+            border-color: var(--destaque);
+        }
+
+        .gc-item.ativo {
+            background: rgba(124, 77, 255, 0.2);
+            border-color: var(--destaque);
+        }
+
+        .gc-item.nova::after {
+            content: "";
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ff4d8d;
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+
+    .gc-item-nome {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .gc-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: var(--botao);
+        border: 1px solid var(--destaque);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 14px;
+        overflow: hidden;
+    }
+
+        .gc-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .gc-x {
+        background: transparent;
+        border: 0;
+        color: var(--texto-fraco);
+        cursor: pointer;
+        padding: 6px;
+        font-size: 13px;
+    }
+
+        .gc-x:hover {
+            color: var(--erro);
+        }
+
+    .gc-pedido {
+        background: var(--fundo);
+        border: 1px solid var(--borda);
+        border-radius: 10px;
+        padding: 10px;
+        margin-bottom: 8px;
+    }
+
+    .gc-pedido-nome {
+        font-weight: 700;
+        font-size: 14px;
+    }
+
+    .gc-pedido-email {
+        color: var(--texto-fraco);
+        font-size: 12px;
+        word-break: break-all;
+    }
+
+    .gc-pedido-acoes {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+    }
+
+        .gc-pedido-acoes form {
+            margin: 0;
+            flex: 1;
+        }
+
+    .gc-mini {
+        width: 100%;
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        background: transparent;
+        border: 1px solid var(--destaque);
+        color: #c9b8ff;
+    }
+
+        .gc-mini.ok {
+            background: var(--botao);
+            color: #fff;
+        }
+
+        .gc-mini.nao {
+            border-color: #7c2d2d;
+            color: var(--erro);
+        }
+
+    .gc-vazio-lista {
+        color: var(--texto-fraco);
+        font-size: 13px;
+        padding: 8px 2px;
+    }
+
+    .gc-conversa {
+        position: relative;
+    }
+
+    .gc-placeholder {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 30px;
+        color: var(--texto-fraco);
+    }
+
+    .gc-corpo-conversa {
+        display: none;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .gc-conversa.aberta .gc-placeholder {
+        display: none;
+    }
+
+    .gc-conversa.aberta .gc-corpo-conversa {
+        display: flex;
+    }
+
+    .gc-cabecalho {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--borda);
+    }
+
+    .gc-cab-titulo {
+        font-weight: 800;
+        font-size: 17px;
+    }
+
+    .gc-cab-sub {
+        color: var(--texto-fraco);
+        font-size: 12px;
+    }
+
+    .gc-status {
+        font-size: 12px;
+        color: var(--texto-fraco);
+        white-space: nowrap;
+    }
+
+        .gc-status.on {
+            color: #6ee7a8;
+        }
+
+        .gc-status.off {
+            color: var(--erro);
+        }
+
+    .gc-mensagens {
+        flex: 1;
+        overflow-y: auto;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .gc-msg {
+        max-width: 72%;
+        background: var(--fundo);
+        border: 1px solid var(--borda);
+        border-radius: 14px 14px 14px 4px;
+        padding: 8px 12px;
+        align-self: flex-start;
+    }
+
+        .gc-msg.minha {
+            align-self: flex-end;
+            background: var(--botao);
+            border-color: var(--destaque);
+            border-radius: 14px 14px 4px 14px;
+        }
+
+    .gc-msg-autor {
+        font-size: 11px;
+        font-weight: 800;
+        color: #c9b8ff;
+        margin-bottom: 2px;
+    }
+
+    .gc-msg-texto {
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-size: 14px;
+    }
+
+    .gc-msg-hora {
+        font-size: 10px;
+        color: var(--texto-fraco);
+        text-align: right;
+        margin-top: 2px;
+    }
+
+    .gc-msg.minha .gc-msg-hora {
+        color: #d9ccff;
+    }
+
+    .gc-aviso-vazio {
+        color: var(--texto-fraco);
+        text-align: center;
+        margin: auto;
+        font-size: 14px;
+    }
+
+    .gc-compor {
+        display: flex;
+        gap: 10px;
+        padding: 12px;
+        border-top: 1px solid var(--borda);
+    }
+
+        .gc-compor input {
+            flex: 1;
+        }
+
+    @@media (max-width: 860px) {
+        .gc-app {
+            grid-template-columns: 1fr;
+            height: auto;
+        }
+
+        .gc-lateral {
+            max-height: 360px;
+        }
+
+        .gc-conversa {
+            min-height: 520px;
+        }
+    }
+</style>
+
+<h1 class="gh-titulo">Chats</h1>
+<p class="gh-subtitulo">Converse com os amigos e participe da comunidade dos jogos que você comprou.</p>
+
+@if (TempData["Sucesso"] != null)
+{
+    <div class="gh-alerta gh-alerta-sucesso">@TempData["Sucesso"]</div>
+}
+@if (TempData["Erro"] != null)
+{
+    <div class="gh-alerta gh-alerta-erro">@TempData["Erro"]</div>
+}
+
+<div class="gc-app">
+    <aside class="gc-lateral">
+        <div class="gc-abas">
+            <button type="button" class="gc-aba ativo" data-aba="amigos">Amigos</button>
+            <button type="button" class="gc-aba" data-aba="comunidades">Comunidades</button>
+        </div>
+
+        <div class="gc-lista" data-painel="amigos">
+            <form asp-area="USR" asp-controller="Chat" asp-action="AdicionarAmigo" method="post" class="gc-add">
+                <input type="email" name="email" class="form-control" placeholder="E-mail do amigo" required />
+                <button type="submit" class="gh-btn">Adicionar</button>
+            </form>
+
+            @if (Model.Recebidos.Any())
+            {
+                <div class="gc-titulo">Pedidos recebidos</div>
+                foreach (var p in Model.Recebidos)
+                {
+                    <div class="gc-pedido">
+                        <div class="gc-pedido-nome">@p.Nome</div>
+                        <div class="gc-pedido-email">@p.Email</div>
+                        <div class="gc-pedido-acoes">
+                            <form asp-area="USR" asp-controller="Chat" asp-action="ResponderPedido" method="post">
+                                <input type="hidden" name="id" value="@p.AmizadeId" />
+                                <input type="hidden" name="aceitar" value="true" />
+                                <button type="submit" class="gc-mini ok">Aceitar</button>
+                            </form>
+                            <form asp-area="USR" asp-controller="Chat" asp-action="ResponderPedido" method="post">
+                                <input type="hidden" name="id" value="@p.AmizadeId" />
+                                <input type="hidden" name="aceitar" value="false" />
+                                <button type="submit" class="gc-mini nao">Recusar</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            }
+
+            <div class="gc-titulo">Meus amigos (@Model.Amigos.Count)</div>
+            @if (!Model.Amigos.Any())
+            {
+                <div class="gc-vazio-lista">Você ainda não tem amigos. Adicione alguém pelo e-mail acima.</div>
+            }
+            @foreach (var a in Model.Amigos)
+            {
+                <div class="gc-linha">
+                    <button type="button" class="gc-item" data-tipo="amigo" data-id="@a.Id" data-nome="@a.Nome">
+                        <span class="gc-avatar">@(a.Nome.Length > 0 ? a.Nome.Substring(0, 1).ToUpper() : "?")</span>
+                        <span class="gc-item-nome">@a.Nome</span>
+                    </button>
+                    <form asp-area="USR" asp-controller="Chat" asp-action="RemoverAmizade" method="post"
+                          onsubmit="return confirm('Remover este amigo?');">
+                        <input type="hidden" name="id" value="@a.AmizadeId" />
+                        <button type="submit" class="gc-x" title="Remover amigo">✕</button>
+                    </form>
+                </div>
+            }
+
+            @if (Model.Enviados.Any())
+            {
+                <div class="gc-titulo">Pedidos enviados</div>
+                foreach (var p in Model.Enviados)
+                {
+                    <div class="gc-linha">
+                        <div class="gc-item" style="cursor:default;">
+                            <span class="gc-avatar">@(p.Nome.Length > 0 ? p.Nome.Substring(0, 1).ToUpper() : "?")</span>
+                            <span class="gc-item-nome">@p.Nome (aguardando)</span>
+                        </div>
+                        <form asp-area="USR" asp-controller="Chat" asp-action="RemoverAmizade" method="post">
+                            <input type="hidden" name="id" value="@p.AmizadeId" />
+                            <button type="submit" class="gc-x" title="Cancelar pedido">✕</button>
+                        </form>
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="gc-lista" data-painel="comunidades" hidden>
+            @if (!Model.Comunidades.Any())
+            {
+                <div class="gc-vazio-lista">
+                    Compre um jogo para entrar na comunidade dele.<br />
+                    <a asp-area="USR" asp-controller="Jogos" asp-action="Loja">Ir para a loja</a>
+                </div>
+            }
+            @foreach (var c in Model.Comunidades)
+            {
+                <div class="gc-linha">
+                    <button type="button" class="gc-item" data-tipo="comunidade" data-id="@c.JogoId" data-nome="@c.Nome">
+                        <span class="gc-avatar">
+                            @if (!string.IsNullOrWhiteSpace(c.ImagemUrl))
+                            {
+                                <img src="@c.ImagemUrl" alt="" />
+                            }
+                            else
+                            {
+                                @(c.Nome.Length > 0 ? c.Nome.Substring(0, 1).ToUpper() : "?")
+                            }
+                        </span>
+                        <span class="gc-item-nome">@c.Nome</span>
+                    </button>
+                </div>
+            }
+        </div>
+    </aside>
+
+    <section class="gc-conversa" id="gcConversa">
+        <div class="gc-placeholder">
+            <div>
+                <div style="font-size:40px;">💬</div>
+                Escolha um amigo ou uma comunidade<br />para começar a conversar.
+            </div>
+        </div>
+
+        <div class="gc-corpo-conversa">
+            <header class="gc-cabecalho">
+                <div>
+                    <div class="gc-cab-titulo" id="gcTitulo"></div>
+                    <div class="gc-cab-sub" id="gcSubtitulo"></div>
+                </div>
+                <span class="gc-status" id="gcStatus">● conectando...</span>
+            </header>
+
+            <div class="gc-mensagens" id="gcMensagens"></div>
+
+            <form class="gc-compor" id="gcForm" autocomplete="off">
+                <input type="text" id="gcCampo" class="form-control" maxlength="500" placeholder="Escreva uma mensagem..." disabled />
+                <button type="submit" class="gh-btn" id="gcEnviar" disabled>Enviar</button>
+            </form>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+    <script>
+        (function () {
+            var meuId = @Model.UsuarioId;
+            var urlAmigo = '@Url.Action("HistoricoAmigo", "Chat", new { area = "USR" })';
+            var urlComunidade = '@Url.Action("HistoricoComunidade", "Chat", new { area = "USR" })';
+
+            var abas = document.querySelectorAll('.gc-aba');
+            var paineis = document.querySelectorAll('.gc-lista');
+            var itens = document.querySelectorAll('.gc-item[data-tipo]');
+            var conversa = document.getElementById('gcConversa');
+            var titulo = document.getElementById('gcTitulo');
+            var subtitulo = document.getElementById('gcSubtitulo');
+            var status = document.getElementById('gcStatus');
+            var lista = document.getElementById('gcMensagens');
+            var form = document.getElementById('gcForm');
+            var campo = document.getElementById('gcCampo');
+            var botao = document.getElementById('gcEnviar');
+
+            var atual = null;
+            var conectado = false;
+
+            abas.forEach(function (aba) {
+                aba.addEventListener('click', function () {
+                    abas.forEach(function (b) { b.classList.toggle('ativo', b === aba); });
+                    paineis.forEach(function (p) {
+                        p.hidden = p.getAttribute('data-painel') !== aba.getAttribute('data-aba');
+                    });
+                });
+            });
+
+            function atualizarComposer() {
+                var liberado = conectado && atual !== null;
+                campo.disabled = !liberado;
+                botao.disabled = !liberado;
+            }
+
+            function definirStatus(texto, classe) {
+                status.textContent = texto;
+                status.className = 'gc-status ' + (classe || '');
+            }
+
+            function rolar() {
+                lista.scrollTop = lista.scrollHeight;
+            }
+
+            function hora(valor) {
+                var d = new Date(valor);
+                var h = String(d.getHours()).padStart(2, '0');
+                var m = String(d.getMinutes()).padStart(2, '0');
+                return h + ':' + m;
+            }
+
+            function aviso(texto) {
+                lista.innerHTML = '';
+                var el = document.createElement('div');
+                el.className = 'gc-aviso-vazio';
+                el.textContent = texto;
+                lista.appendChild(el);
+            }
+
+            function adicionar(m) {
+                var vazio = lista.querySelector('.gc-aviso-vazio');
+                if (vazio) { vazio.remove(); }
+
+                var minha = m.remetenteId === meuId;
+                var caixa = document.createElement('div');
+                caixa.className = 'gc-msg' + (minha ? ' minha' : '');
+
+                if (!minha && atual && atual.tipo === 'comunidade') {
+                    var autor = document.createElement('div');
+                    autor.className = 'gc-msg-autor';
+                    autor.textContent = m.remetenteNome;
+                    caixa.appendChild(autor);
+                }
+
+                var texto = document.createElement('div');
+                texto.className = 'gc-msg-texto';
+                texto.textContent = m.texto;
+                caixa.appendChild(texto);
+
+                var h = document.createElement('div');
+                h.className = 'gc-msg-hora';
+                h.textContent = hora(m.data);
+                caixa.appendChild(h);
+
+                lista.appendChild(caixa);
+            }
+
+            function abrir(item) {
+                itens.forEach(function (i) { i.classList.remove('ativo'); });
+                item.classList.add('ativo');
+                item.classList.remove('nova');
+
+                var alvo = { tipo: item.getAttribute('data-tipo'), id: parseInt(item.getAttribute('data-id'), 10) };
+                atual = alvo;
+
+                titulo.textContent = item.getAttribute('data-nome');
+                subtitulo.textContent = alvo.tipo === 'amigo' ? 'Conversa privada' : 'Comunidade do jogo';
+                conversa.classList.add('aberta');
+                aviso('Carregando mensagens...');
+                atualizarComposer();
+
+                var url = alvo.tipo === 'amigo'
+                    ? urlAmigo + '?amigoId=' + alvo.id
+                    : urlComunidade + '?jogoId=' + alvo.id;
+
+                fetch(url)
+                    .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+                    .then(function (mensagens) {
+                        if (atual !== alvo) { return; }
+                        lista.innerHTML = '';
+                        if (mensagens.length === 0) {
+                            aviso('Nenhuma mensagem ainda. Diga olá!');
+                        }
+                        mensagens.forEach(adicionar);
+                        rolar();
+                    })
+                    .catch(function () {
+                        if (atual === alvo) { aviso('Não foi possível carregar as mensagens.'); }
+                    });
+            }
+
+            itens.forEach(function (item) {
+                item.addEventListener('click', function () { abrir(item); });
+            });
+
+            function marcarNova(m) {
+                var seletor = m.jogoId
+                    ? '.gc-item[data-tipo="comunidade"][data-id="' + m.jogoId + '"]'
+                    : '.gc-item[data-tipo="amigo"][data-id="' + m.remetenteId + '"]';
+                var item = document.querySelector(seletor);
+                if (item) { item.classList.add('nova'); }
+            }
+
+            var conexao = new signalR.HubConnectionBuilder()
+                .withUrl('/hubs/chat')
+                .withAutomaticReconnect()
+                .build();
+
+            conexao.on('ReceberMensagem', function (m) {
+                var daConversaAtual = false;
+
+                if (atual) {
+                    if (atual.tipo === 'comunidade') {
+                        daConversaAtual = m.jogoId === atual.id;
+                    } else {
+                        daConversaAtual = !m.jogoId &&
+                            (m.remetenteId === atual.id ||
+                             (m.remetenteId === meuId && m.destinatarioId === atual.id));
+                    }
+                }
+
+                if (daConversaAtual) {
+                    adicionar(m);
+                    rolar();
+                } else if (m.remetenteId !== meuId) {
+                    marcarNova(m);
+                }
+            });
+
+            conexao.onreconnecting(function () {
+                conectado = false;
+                definirStatus('● reconectando...', 'off');
+                atualizarComposer();
+            });
+
+            conexao.onreconnected(function () {
+                conectado = true;
+                definirStatus('● conectado', 'on');
+                atualizarComposer();
+            });
+
+            conexao.onclose(function () {
+                conectado = false;
+                definirStatus('● desconectado (atualize a página)', 'off');
+                atualizarComposer();
+            });
+
+            conexao.start()
+                .then(function () {
+                    conectado = true;
+                    definirStatus('● conectado', 'on');
+                    atualizarComposer();
+                })
+                .catch(function () {
+                    definirStatus('● sem conexão (atualize a página)', 'off');
+                });
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                var texto = campo.value.trim();
+                if (!texto || !atual || !conectado) { return; }
+
+                var metodo = atual.tipo === 'amigo' ? 'EnviarParaAmigo' : 'EnviarParaComunidade';
+
+                conexao.invoke(metodo, atual.id, texto)
+                    .then(function () { campo.value = ''; campo.focus(); })
+                    .catch(function (erro) {
+                        var msg = (erro && erro.message) ? erro.message : 'Não foi possível enviar.';
+                        definirStatus('● ' + msg.replace('An unexpected error occurred invoking', 'Erro ao enviar:'), 'off');
+                    });
+            });
+        })();
+    </script>
+}

@@ -4,10 +4,8 @@
     var inicial = nome.Length > 0 ? nome.Substring(0, 1).ToUpper() : "?";
 
     var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
-    var acao = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
 
-    var noJogos = ctrl == "Jogos" && acao != "Create";
-    var novoJogo = ctrl == "Jogos" && acao == "Create";
+    var naLoja = ctrl == "Jogos";
     var noClientes = ctrl == "Clientes";
     var nasCompras = ctrl == "Compras";
 }
@@ -23,12 +21,10 @@
 <body>
     <header class="gh-nav">
         <div class="gh-nav-inner">
-            <a class="gh-logo" asp-area="ADM" asp-controller="Jogos" asp-action="Loja">
-               </span>GAMEHUB
-            </a>
+            <a class="gh-logo" asp-area="ADM" asp-controller="Jogos" asp-action="Loja">GAMEHUB</a>
 
             <nav class="gh-links">
-                <a asp-area="ADM" asp-controller="Jogos" asp-action="Loja" class="@(noJogos ? "ativo" : "")">Jogos</a>
+                <a asp-area="ADM" asp-controller="Jogos" asp-action="Loja" class="@(naLoja ? "ativo" : "")">Loja</a>
                 <a asp-area="ADM" asp-controller="Clientes" asp-action="Index" class="@(noClientes ? "ativo" : "")">Usuários</a>
                 <a asp-area="ADM" asp-controller="Compras" asp-action="Index" class="@(nasCompras ? "ativo" : "")">Compras</a>
             </nav>

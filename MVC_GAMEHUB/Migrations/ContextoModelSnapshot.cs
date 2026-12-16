@@ -22,6 +22,35 @@ namespace MVC_GAMEHUB.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("MVC_GAMEHUB.Models.Amizade", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Data")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DestinatarioId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SolicitanteId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SolicitanteId", "DestinatarioId");
+
+                    b.ToTable("Amizades");
+                });
+
             modelBuilder.Entity("MVC_GAMEHUB.Models.Conquista", b =>
                 {
                     b.Property<int>("Id")
@@ -93,6 +122,45 @@ namespace MVC_GAMEHUB.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Jogos");
+                });
+
+            modelBuilder.Entity("MVC_GAMEHUB.Models.Mensagem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Data")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DestinatarioId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("JogoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RemetenteId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RemetenteNome")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("Texto")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JogoId", "Data");
+
+                    b.HasIndex("RemetenteId", "DestinatarioId", "Data");
+
+                    b.ToTable("Mensagens");
                 });
 
             modelBuilder.Entity("MVC_GAMEHUB.Models.Pedido", b =>

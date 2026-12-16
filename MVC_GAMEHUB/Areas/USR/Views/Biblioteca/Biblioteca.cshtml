@@ -1,55 +1,91 @@
-﻿@model IEnumerable<MVC_GAMEHUB.Models.PedidoItem>
+﻿@model List<BibliotecaItem>
 @{
-    ViewData["Title"] = "Minha Biblioteca";
-    Layout = "~/Views/Shared/_LayoutUser.cshtml";
-    var nome = Context.Session.GetString("UsuarioNome") ?? "Usuário";
+    ViewData["Title"] = "Biblioteca";
+    var totalMinutos = Model.Sum(i => i.Minutos);
 }
 
-<div class="container mt-4">
-    <div class="d-flex align-items-center gap-3 mb-4">
-        <h2 style="color:#c9b8ff; margin:0;">Minha Biblioteca</h2>
-        <span style="color:#6a5a8a; font-size:14px;">@Model.Count() jogo(s)</span>
-    </div>
+<style>
+    .gb-corpo {
+        padding: 12px 14px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 1;
+    }
 
-    @if (!Model.Any())
-    {
-        <div style="text-align:center; padding:80px 0;">
-            <div style="font-size:48px; margin-bottom:16px;">🎮</div>
-            <div style="color:#6a5a8a; font-size:16px; margin-bottom:24px;">Você ainda não comprou nenhum jogo.</div>
-            <a href="/USR/Jogos/Loja"
-               style="background:#5c2d91; color:#e0d0ff; border:1px solid #7c4dff; padding:10px 28px; border-radius:4px; text-decoration:none; font-weight:600;">
-                Ir para a Loja
-            </a>
-        </div>
+    .gb-stats {
+        display: flex;
+        gap: 14px;
+        margin-top: 8px;
+        color: var(--texto);
+        font-size: 13px;
+        font-weight: 600;
     }
-    else
-    {
-        <div class="row">
-            @foreach (var item in Model)
-            {
-                <div class="col-md-3 mb-4">
-                    <div style="background:#1a0f2e; border:1px solid #3a2060; border-radius:6px; overflow:hidden; transition:transform 0.2s;"
-                         onmouseover="this.style.transform='translateY(-4px)'; this.style.borderColor='#7c4dff';"
-                         onmouseout="this.style.transform='translateY(0)'; this.style.borderColor='#3a2060';">
-                        <div style="position:relative;">
-                            <img src="@(string.IsNullOrEmpty(item.JogoImagemUrl) ? "/images/no-image.jpg" : item.JogoImagemUrl)"
-                                 style="width:100%; height:160px; object-fit:cover;" />
-                            <div style="position:absolute; top:8px; right:8px; background:#1a3a1a; border:1px solid #2d6b2d; border-radius:20px; padding:3px 8px; font-size:10px; color:#6fcf6f; font-weight:700;">
-                                ✓ Comprado
-                            </div>
-                        </div>
-                        <div style="padding:12px;">
-                            <div style="color:#c9b8ff; font-size:13px; font-weight:600; margin-bottom:4px;">@item.JogoNome</div>
-                            <div style="color:#a78bfa; font-size:12px; font-weight:700; margin-bottom:10px;">R$ @item.Preco.ToString("F2")</div>
-                            <button style="width:100%; background:#5c2d91; color:#e0d0ff; border:1px solid #7c4dff; padding:8px; border-radius:4px; font-size:12px; font-weight:600; cursor:pointer;"
-                                    onmouseover="this.style.background='#7c4dff';"
-                                    onmouseout="this.style.background='#5c2d91';">
-                                ▶ Jogar
-                            </button>
-                        </div>
-                    </div>
-                </div>
+
+    .gb-card {
+        color: inherit;
+    }
+
+        .gb-card:not([href]) {
+            cursor: default;
+            opacity: 0.85;
+        }
+
+            .gb-card:not([href]):hover {
+                transform: none;
+                border-color: var(--borda);
             }
-        </div>
-    }
-</div>
+</style>
+
+<h1 class="gh-titulo">Minha biblioteca</h1>
+<p class="gh-subtitulo">
+    @Model.Count @(Model.Count == 1 ? "jogo" : "jogos") · @Formatador.Tempo(totalMinutos) jogadas no total
+</p>
+
+@if (TempData["Aviso"] != null)
+{
+    <div class="gh-alerta gh-alerta-aviso">@TempData["Aviso"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="gh-vazio">
+        Você ainda não comprou nenhum jogo.<br />
+        <a asp-area="USR" asp-controller="Jogos" asp-action="Loja">Ir para a loja</a>
+    </div>
+}
+else
+{
+    <div class="gh-grid">
+        @foreach (var item in Model)
+        {
+            var hue = ((item.JogoId ?? 0) * 57) % 360;
+            var destino = item.JogoId.HasValue
+            ? Url.Action("Detalhes", "Biblioteca", new { area = "USR", id = item.JogoId })
+            : null;
+
+            <a href="@destino" class="gh-jogo gb-card">
+                <div class="gh-capa" style="background: linear-gradient(135deg, hsl(@hue, 65%, 45%), #1a0f2e);">
+                    @if (!string.IsNullOrWhiteSpace(item.ImagemUrl))
+                    {
+                        <img src="@item.ImagemUrl" alt="@item.Nome" loading="lazy" />
+                    }
+                    else
+                    {
+                        <span>🎮</span>
+                    }
+                </div>
+
+                <div class="gb-corpo">
+                    <span class="gh-jogo-nome">@item.Nome</span>
+                    <div class="gh-jogo-meta">@item.Categoria</div>
+                    <div class="gb-stats">
+                        <span>⏱ @Formatador.Tempo(item.Minutos)</span>
+                        <span>🏆 @item.ConquistasObtidas/@item.ConquistasTotal</span>
+                    </div>
+                    <div class="gh-jogo-meta">Comprado em @item.DataCompra.ToString("dd/MM/yyyy")</div>
+                </div>
+            </a>
+        }
+    </div>
+}
