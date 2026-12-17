@@ -150,58 +150,29 @@ namespace MVC_GAMEHUB.Areas.USR.Controllers
             return RedirectToAction("Carrinho");
         }
 
-        public IActionResult Carrinho()
+        public async Task<IActionResult> Carrinho()
         {
-            return View(LerCarrinho());
+            var comprados = await IdsComprados(UsuarioIdLogado());
+            var itens = LerCarrinho();
+
+            var removidos = itens.RemoveAll(i => comprados.Contains(i.JogoId));
+            if (removidos > 0)
+            {
+                SalvarCarrinho(itens);
+                TempData["Aviso"] = "Removemos do carrinho os jogos que você já possui.";
+            }
+
+            return View(itens);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult RemoverCarrinho(int id)
         {
             var itens = LerCarrinho();
             itens.RemoveAll(i => i.JogoId == id);
             SalvarCarrinho(itens);
             return RedirectToAction("Carrinho");
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> FinalizarCompra(string formaPagamento)
-        {
-            var usuarioId = UsuarioIdLogado();
-            var comprados = await IdsComprados(usuarioId);
-
-            var itens = LerCarrinho()
-                .Where(i => !comprados.Contains(i.JogoId))
-                .ToList();
-
-            if (!itens.Any() || string.IsNullOrWhiteSpace(formaPagamento))
-            {
-                SalvarCarrinho(itens);
-                return RedirectToAction("Carrinho");
-            }
-
-            var usuarioNome = HttpContext.Session.GetString("UsuarioNome") ?? "";
-
-            var pedido = new Pedido
-            {
-                UsuarioId = usuarioId,
-                UsuarioNome = usuarioNome,
-                FormaPagamento = formaPagamento,
-                Total = itens.Sum(i => i.Preco),
-                DataPedido = DateTime.Now,
-                Itens = itens.Select(i => new PedidoItem
-                {
-                    JogoId = i.JogoId,
-                    JogoNome = i.Nome,
-                    JogoImagemUrl = i.ImagemUrl,
-                    Preco = i.Preco
-                }).ToList()
-            };
-
-            _context.Pedidos.Add(pedido);
-            await _context.SaveChangesAsync();
-
-            HttpContext.Session.Remove("Carrinho");
-            return View(pedido);
         }
 
         private int UsuarioIdLogado()

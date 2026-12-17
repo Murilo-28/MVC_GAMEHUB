@@ -1,0 +1,555 @@
+﻿@using System.Globalization
+@model PagamentoViewModel
+@{
+    ViewData["Title"] = "Pagamento";
+    var metodoAtual = string.IsNullOrEmpty(Model.Dados.Metodo) ? "pix" : Model.Dados.Metodo;
+    var inv = CultureInfo.InvariantCulture;
+}
+
+<style>
+    .gp-app {
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        gap: 20px;
+        align-items: start;
+    }
+
+    .gp-bloco {
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 16px;
+    }
+
+        .gp-bloco h2 {
+            font-size: 18px;
+            font-weight: 800;
+            margin: 0 0 14px;
+        }
+
+    .gp-metodos {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .gp-metodo {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--fundo);
+        border: 1px solid var(--borda);
+        border-radius: 12px;
+        padding: 14px;
+        cursor: pointer;
+        margin: 0;
+    }
+
+        .gp-metodo:hover {
+            border-color: var(--destaque);
+        }
+
+        .gp-metodo.ativo {
+            border-color: var(--destaque);
+            background: rgba(124, 77, 255, 0.15);
+            box-shadow: 0 0 0 1px var(--destaque);
+        }
+
+        .gp-metodo input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+    .gp-icone {
+        font-size: 24px;
+        width: 34px;
+        text-align: center;
+    }
+
+    .gp-texto {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+        .gp-texto strong {
+            color: var(--texto);
+            font-size: 15px;
+        }
+
+        .gp-texto small {
+            color: var(--texto-fraco);
+            font-size: 12px;
+        }
+
+    .gp-selo {
+        position: absolute;
+        top: -9px;
+        right: 10px;
+        background: #6ee7a8;
+        color: #0a2a1a;
+        font-size: 11px;
+        font-weight: 800;
+        padding: 2px 8px;
+        border-radius: 20px;
+    }
+
+    .gp-painel {
+        margin-top: 18px;
+        padding-top: 18px;
+        border-top: 1px solid var(--borda);
+    }
+
+    .gp-grade {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+
+        .gp-grade .largo {
+            grid-column: 1 / -1;
+        }
+
+    .gp-campo {
+        position: relative;
+    }
+
+    .gp-bandeira {
+        position: absolute;
+        right: 12px;
+        top: 33px;
+        font-size: 12px;
+        font-weight: 800;
+        color: #c9b8ff;
+    }
+
+    .gp-teste {
+        background: rgba(255, 184, 77, 0.1);
+        border: 1px solid rgba(255, 184, 77, 0.4);
+        color: #ffb84d;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 13px;
+        margin-bottom: 14px;
+    }
+
+    .gp-codigo {
+        background: var(--fundo);
+        border: 1px dashed var(--destaque);
+        border-radius: 10px;
+        padding: 12px;
+        font-family: Consolas, monospace;
+        font-size: 13px;
+        word-break: break-all;
+        color: var(--texto);
+    }
+
+    .gp-copiar {
+        margin-top: 10px;
+        background: transparent;
+        border: 1px solid var(--destaque);
+        color: #c9b8ff;
+        border-radius: 8px;
+        padding: 6px 14px;
+        font-weight: 700;
+        font-size: 13px;
+        cursor: pointer;
+    }
+
+        .gp-copiar:hover {
+            background: rgba(124, 77, 255, 0.15);
+        }
+
+    .gp-nota {
+        color: var(--texto-fraco);
+        font-size: 13px;
+        margin: 0 0 12px;
+    }
+
+    .gp-resumo {
+        position: sticky;
+        top: 84px;
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 14px;
+        padding: 20px;
+    }
+
+        .gp-resumo h2 {
+            font-size: 18px;
+            font-weight: 800;
+            margin: 0 0 14px;
+        }
+
+    .gp-mini {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .gp-mini-capa {
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+        overflow: hidden;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .gp-mini-capa img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .gp-mini-nome {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 14px;
+    }
+
+    .gp-mini-preco {
+        font-weight: 700;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    .gp-linha {
+        display: flex;
+        justify-content: space-between;
+        margin: 8px 0;
+        color: var(--texto-fraco);
+        font-size: 14px;
+    }
+
+        .gp-linha.desconto {
+            color: #6ee7a8;
+        }
+
+    .gp-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin: 16px 0;
+        padding-top: 14px;
+        border-top: 1px solid var(--borda);
+    }
+
+        .gp-total span {
+            color: var(--texto-fraco);
+        }
+
+        .gp-total strong {
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+    .gp-cta {
+        display: block;
+        width: 100%;
+        padding: 14px;
+        font-size: 15px;
+    }
+
+        .gp-cta:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+    .gp-seguro {
+        color: var(--texto-fraco);
+        font-size: 12px;
+        text-align: center;
+        margin-top: 12px;
+    }
+
+    .validation-summary-valid {
+        display: none;
+    }
+
+    @@media (max-width: 860px) {
+        .gp-app {
+            grid-template-columns: 1fr;
+        }
+
+        .gp-resumo {
+            position: static;
+        }
+
+        .gp-metodos {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<partial name="_EtapasCompra" model="2" />
+
+<h1 class="gh-titulo">Pagamento</h1>
+<p class="gh-subtitulo">Escolha como você quer pagar.</p>
+
+@if (TempData["Aviso"] != null)
+{
+    <div class="gh-alerta gh-alerta-aviso">@TempData["Aviso"]</div>
+}
+
+<div asp-validation-summary="All" class="gh-alerta gh-alerta-erro"></div>
+
+<form asp-area="USR" asp-controller="Checkout" asp-action="Finalizar" method="post" id="formPagamento" autocomplete="off">
+    <div class="gp-app">
+        <div>
+            <div class="gp-bloco">
+                <h2>Forma de pagamento</h2>
+
+                <div class="gp-metodos">
+                    <label class="gp-metodo @(metodoAtual == "pix" ? "ativo" : "")">
+                        <input type="radio" name="Metodo" value="pix" @(metodoAtual == "pix" ? "checked" : "") />
+                        <span class="gp-icone">⚡</span>
+                        <span class="gp-texto"><strong>Pix</strong><small>Aprovação na hora · 5% de desconto</small></span>
+                        <span class="gp-selo">-5%</span>
+                    </label>
+
+                    <label class="gp-metodo @(metodoAtual == "credito" ? "ativo" : "")">
+                        <input type="radio" name="Metodo" value="credito" @(metodoAtual == "credito" ? "checked" : "") />
+                        <span class="gp-icone">💳</span>
+                        <span class="gp-texto"><strong>Cartão de crédito</strong><small>Até @(Model.MaxParcelas)x sem juros</small></span>
+                    </label>
+
+                    <label class="gp-metodo @(metodoAtual == "debito" ? "ativo" : "")">
+                        <input type="radio" name="Metodo" value="debito" @(metodoAtual == "debito" ? "checked" : "") />
+                        <span class="gp-icone">🏦</span>
+                        <span class="gp-texto"><strong>Cartão de débito</strong><small>Pagamento à vista</small></span>
+                    </label>
+
+                    <label class="gp-metodo @(metodoAtual == "boleto" ? "ativo" : "")">
+                        <input type="radio" name="Metodo" value="boleto" @(metodoAtual == "boleto" ? "checked" : "") />
+                        <span class="gp-icone">📄</span>
+                        <span class="gp-texto"><strong>Boleto bancário</strong><small>Gerado na hora</small></span>
+                    </label>
+                </div>
+
+                <div class="gp-painel" data-metodo="pix">
+                    <p class="gp-nota">Copie o código abaixo e pague no app do seu banco. Neste ambiente de testes, basta confirmar.</p>
+                    <div class="gp-codigo" id="pixCodigo"></div>
+                    <button type="button" class="gp-copiar" id="pixCopiar">Copiar código</button>
+                </div>
+
+                <div class="gp-painel" data-metodo="credito debito">
+                    <div class="gp-teste">
+                        Pagamento simulado, sem cobrança real. Cartão de teste: <strong>4111 1111 1111 1111</strong>, qualquer validade futura e CVV <strong>123</strong>.
+                    </div>
+
+                    <div class="gp-grade">
+                        <div class="gp-campo largo">
+                            <label class="gh-rotulo" for="NumeroCartao">Número do cartão</label>
+                            <input id="NumeroCartao" name="NumeroCartao" class="form-control" inputmode="numeric" maxlength="23" placeholder="0000 0000 0000 0000" autocomplete="off" />
+                            <span class="gp-bandeira" id="bandeira"></span>
+                        </div>
+
+                        <div class="largo">
+                            <label class="gh-rotulo" for="NomeCartao">Nome impresso no cartão</label>
+                            <input id="NomeCartao" name="NomeCartao" class="form-control" maxlength="60" placeholder="COMO ESTÁ NO CARTÃO" value="@Model.Dados.NomeCartao" autocomplete="off" />
+                        </div>
+
+                        <div>
+                            <label class="gh-rotulo" for="Validade">Validade</label>
+                            <input id="Validade" name="Validade" class="form-control" inputmode="numeric" maxlength="5" placeholder="MM/AA" value="@Model.Dados.Validade" autocomplete="off" />
+                        </div>
+
+                        <div>
+                            <label class="gh-rotulo" for="Cvv">CVV</label>
+                            <input id="Cvv" name="Cvv" class="form-control" inputmode="numeric" maxlength="4" placeholder="123" type="password" autocomplete="off" />
+                        </div>
+
+                        <div class="largo" data-so-credito>
+                            <label class="gh-rotulo" for="Parcelas">Parcelas</label>
+                            <select id="Parcelas" name="Parcelas" class="form-select">
+                                @for (var n = 1; n <= Model.MaxParcelas; n++)
+                                {
+                                    <option value="@n" selected="@(Model.Dados.Parcelas == n)">
+                                        @(n == 1
+                                                                            ? "À vista · " + Model.Subtotal.ToString("C")
+                                                                            : n + "x de " + (Model.Subtotal / n).ToString("C") + " sem juros")
+                                </option>
+                                                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gp-painel" data-metodo="boleto">
+                    <p class="gp-nota">Neste ambiente de testes o boleto é simulado e o pedido é liberado ao confirmar. Em uma loja real, a liberação aconteceria após a compensação.</p>
+                    <div class="gp-codigo" id="boletoCodigo"></div>
+                    <button type="button" class="gp-copiar" id="boletoCopiar">Copiar linha digitável</button>
+                </div>
+            </div>
+        </div>
+
+        <aside class="gp-resumo">
+            <h2>Resumo do pedido</h2>
+
+            @foreach (var item in Model.Itens)
+            {
+                var hue = (item.JogoId * 57) % 360;
+
+                <div class="gp-mini">
+                    <div class="gp-mini-capa" style="background: linear-gradient(135deg, hsl(@hue, 65%, 45%), #1a0f2e);">
+                        @if (!string.IsNullOrWhiteSpace(item.ImagemUrl))
+                        {
+                            <img src="@item.ImagemUrl" alt="" />
+                        }
+                        else
+                        {
+                            <span>🎮</span>
+                        }
+                    </div>
+                    <span class="gp-mini-nome">@item.Nome</span>
+                    <span class="gp-mini-preco">@item.Preco.ToString("C")</span>
+                </div>
+            }
+
+            <div class="gp-linha"><span>Subtotal</span><span id="resSubtotal">@Model.Subtotal.ToString("C")</span></div>
+            <div class="gp-linha desconto" id="resDescontoLinha" hidden><span>Desconto Pix (5%)</span><span id="resDesconto"></span></div>
+
+            <div class="gp-total">
+                <span>Total</span>
+                <strong id="resTotal">@Model.Subtotal.ToString("C")</strong>
+            </div>
+
+            <button type="submit" class="gh-btn gp-cta" id="btnConfirmar">Confirmar pagamento</button>
+            <a asp-area="USR" asp-controller="Jogos" asp-action="Carrinho" class="gk-continuar" style="display:block; text-align:center; margin-top:12px; color:var(--texto-fraco); font-size:13px;">← Voltar ao carrinho</a>
+
+            <div class="gp-seguro">🔒 Pagamento simulado. Os dados do cartão não são salvos.</div>
+        </aside>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        (function () {
+            var subtotal = parseFloat('@Model.Subtotal.ToString("0.00", inv)');
+            var pct = @((int)(Pagamentos.DescontoPix * 100));
+
+            var form = document.getElementById('formPagamento');
+            var radios = document.querySelectorAll('input[name="Metodo"]');
+            var cartoes = document.querySelectorAll('.gp-metodo');
+            var paineis = document.querySelectorAll('[data-metodo]');
+            var soCredito = document.querySelector('[data-so-credito]');
+            var linhaDesconto = document.getElementById('resDescontoLinha');
+            var valorDesconto = document.getElementById('resDesconto');
+            var valorTotal = document.getElementById('resTotal');
+            var botao = document.getElementById('btnConfirmar');
+
+            function moeda(v) {
+                return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            }
+
+            function metodoAtual() {
+                var marcado = document.querySelector('input[name="Metodo"]:checked');
+                return marcado ? marcado.value : 'pix';
+            }
+
+            function calcular(metodo) {
+                var centavos = Math.round(subtotal * 100);
+                var descontoCentavos = metodo === 'pix' ? Math.round(centavos * pct / 100) : 0;
+                return { desconto: descontoCentavos / 100, total: (centavos - descontoCentavos) / 100 };
+            }
+
+            function atualizar() {
+                var metodo = metodoAtual();
+
+                radios.forEach(function (r) {
+                    r.parentElement.classList.toggle('ativo', r.checked);
+                });
+
+                paineis.forEach(function (p) {
+                    var lista = p.getAttribute('data-metodo').split(' ');
+                    p.hidden = lista.indexOf(metodo) === -1;
+                });
+
+                if (soCredito) { soCredito.hidden = metodo !== 'credito'; }
+
+                var valores = calcular(metodo);
+                linhaDesconto.hidden = valores.desconto <= 0;
+                valorDesconto.textContent = '- ' + moeda(valores.desconto);
+                valorTotal.textContent = moeda(valores.total);
+                botao.textContent = 'Confirmar pagamento · ' + moeda(valores.total);
+            }
+
+            radios.forEach(function (r) { r.addEventListener('change', atualizar); });
+
+            function aleatorio(tamanho, caracteres) {
+                var s = '';
+                for (var i = 0; i < tamanho; i++) {
+                    s += caracteres.charAt(Math.floor(Math.random() * caracteres.length));
+                }
+                return s;
+            }
+
+            var pix = document.getElementById('pixCodigo');
+            var boleto = document.getElementById('boletoCodigo');
+            pix.textContent = 'SIMULACAO-PIX-' + aleatorio(28, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789');
+            boleto.textContent = 'SIMULADO 00190.00009 ' + aleatorio(5, '0123456789') + '.' + aleatorio(6, '0123456789') +
+                ' ' + aleatorio(5, '0123456789') + '.' + aleatorio(6, '0123456789') + ' 1 ' + aleatorio(14, '0123456789');
+
+            function copiar(botaoCopiar, alvo) {
+                botaoCopiar.addEventListener('click', function () {
+                    var original = botaoCopiar.textContent;
+                    function feito() {
+                        botaoCopiar.textContent = 'Copiado!';
+                        setTimeout(function () { botaoCopiar.textContent = original; }, 1500);
+                    }
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(alvo.textContent).then(feito).catch(function () {});
+                    }
+                });
+            }
+            copiar(document.getElementById('pixCopiar'), pix);
+            copiar(document.getElementById('boletoCopiar'), boleto);
+
+            var numero = document.getElementById('NumeroCartao');
+            var bandeira = document.getElementById('bandeira');
+            var validade = document.getElementById('Validade');
+            var cvv = document.getElementById('Cvv');
+
+            function nomeBandeira(n) {
+                if (/^4/.test(n)) { return 'Visa'; }
+                if (/^(5[1-5]|2[2-7])/.test(n)) { return 'Mastercard'; }
+                if (/^3[47]/.test(n)) { return 'Amex'; }
+                if (/^(636368|438935|504175|451416|636297|5067|4576|4011|506699)/.test(n)) { return 'Elo'; }
+                return '';
+            }
+
+            numero.addEventListener('input', function () {
+                var digitos = numero.value.replace(/\D/g, '').substring(0, 19);
+                numero.value = digitos.replace(/(.{4})/g, '$1 ').trim();
+                bandeira.textContent = nomeBandeira(digitos);
+            });
+
+            validade.addEventListener('input', function () {
+                var digitos = validade.value.replace(/\D/g, '').substring(0, 4);
+                if (digitos.length > 2) { digitos = digitos.substring(0, 2) + '/' + digitos.substring(2); }
+                validade.value = digitos;
+            });
+
+            cvv.addEventListener('input', function () {
+                cvv.value = cvv.value.replace(/\D/g, '').substring(0, 4);
+            });
+
+            form.addEventListener('submit', function () {
+                botao.disabled = true;
+                botao.textContent = 'Processando pagamento...';
+            });
+
+            atualizar();
+        })();
+    </script>
+}

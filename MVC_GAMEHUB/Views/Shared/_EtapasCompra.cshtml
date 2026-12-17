@@ -1,0 +1,71 @@
+﻿@model int
+@{
+    string Classe(int n) => n < Model ? "feito" : (n == Model ? "atual" : "");
+    string Marca(int n) => n < Model ? "✓" : n.ToString();
+}
+
+<style>
+    .ge {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin: 0 auto 28px;
+        flex-wrap: wrap;
+    }
+
+    .ge-passo {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--texto-fraco);
+        font-weight: 700;
+        font-size: 14px;
+    }
+
+    .ge-num {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--borda);
+        background: var(--card);
+        font-size: 13px;
+    }
+
+    .ge-passo.atual {
+        color: #fff;
+    }
+
+        .ge-passo.atual .ge-num {
+            background: var(--destaque);
+            border-color: var(--destaque);
+            color: #fff;
+        }
+
+    .ge-passo.feito {
+        color: #6ee7a8;
+    }
+
+        .ge-passo.feito .ge-num {
+            background: rgba(110, 231, 168, 0.15);
+            border-color: rgba(110, 231, 168, 0.5);
+            color: #6ee7a8;
+        }
+
+    .ge-linha {
+        width: 40px;
+        height: 2px;
+        background: var(--borda);
+    }
+</style>
+
+<div class="ge">
+    <div class="ge-passo @Classe(1)"><span class="ge-num">@Marca(1)</span>Carrinho</div>
+    <span class="ge-linha"></span>
+    <div class="ge-passo @Classe(2)"><span class="ge-num">@Marca(2)</span>Pagamento</div>
+    <span class="ge-linha"></span>
+    <div class="ge-passo @Classe(3)"><span class="ge-num">@Marca(3)</span>Confirmação</div>
+</div>

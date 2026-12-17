@@ -1,0 +1,215 @@
+﻿@model Pedido
+@{
+    var nova = ViewBag.Nova == true;
+    ViewData["Title"] = nova ? "Compra realizada" : "Pedido #" + Model.Id;
+    var subtotal = Model.Itens.Sum(i => i.Preco);
+    var desconto = subtotal - Model.Total;
+}
+
+<style>
+    .gc-sucesso {
+        text-align: center;
+        margin-bottom: 28px;
+    }
+
+    .gc-check {
+        width: 76px;
+        height: 76px;
+        margin: 0 auto 14px;
+        border-radius: 50%;
+        background: rgba(110, 231, 168, 0.15);
+        border: 2px solid #6ee7a8;
+        color: #6ee7a8;
+        font-size: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .gc-caixa {
+        max-width: 720px;
+        margin: 0 auto;
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 14px;
+        padding: 22px;
+    }
+
+    .gc-meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--borda);
+    }
+
+        .gc-meta span {
+            display: block;
+            color: var(--texto-fraco);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .gc-meta strong {
+            display: block;
+            margin-top: 4px;
+            color: var(--texto);
+        }
+
+    .gc-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .gc-capa {
+        width: 56px;
+        height: 56px;
+        border-radius: 10px;
+        overflow: hidden;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .gc-capa img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .gc-nome {
+        flex: 1;
+        min-width: 0;
+        color: var(--texto);
+        font-weight: 700;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .gc-preco {
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .gc-linha {
+        display: flex;
+        justify-content: space-between;
+        margin: 8px 0;
+        color: var(--texto-fraco);
+        font-size: 14px;
+    }
+
+        .gc-linha.desconto {
+            color: #6ee7a8;
+        }
+
+    .gc-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid var(--borda);
+    }
+
+        .gc-total span {
+            color: var(--texto-fraco);
+        }
+
+        .gc-total strong {
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+    .gc-acoes {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 22px;
+    }
+
+        .gc-acoes .secundario {
+            background: transparent;
+            border: 1px solid var(--destaque);
+            color: #c9b8ff !important;
+        }
+</style>
+
+@if (nova)
+{
+    <partial name="_EtapasCompra" model="4" />
+
+    <div class="gc-sucesso">
+        <div class="gc-check">✓</div>
+        <h1 class="gh-titulo">Compra realizada com sucesso!</h1>
+        <p class="gh-subtitulo" style="margin-bottom:0;">Seus jogos já estão na sua biblioteca.</p>
+    </div>
+}
+else
+{
+    <h1 class="gh-titulo">Pedido #@Model.Id</h1>
+    <p class="gh-subtitulo">Detalhes da compra</p>
+}
+
+<div class="gc-caixa">
+    <div class="gc-meta">
+        <div><span>Pedido</span><strong>#@Model.Id</strong></div>
+        <div><span>Data</span><strong>@Model.DataPedido.ToString("dd/MM/yyyy HH:mm")</strong></div>
+        <div><span>Pagamento</span><strong>@Model.FormaPagamento</strong></div>
+    </div>
+
+    @foreach (var i in Model.Itens)
+    {
+        var hue = ((i.JogoId ?? 0) * 57) % 360;
+
+        <div class="gc-item">
+            <div class="gc-capa" style="background: linear-gradient(135deg, hsl(@hue, 65%, 45%), #1a0f2e);">
+                @if (!string.IsNullOrWhiteSpace(i.JogoImagemUrl))
+                {
+                    <img src="@i.JogoImagemUrl" alt="" />
+                }
+                else
+                {
+                    <span>🎮</span>
+                }
+            </div>
+
+            @if (i.JogoId.HasValue)
+            {
+                <a asp-area="USR" asp-controller="Biblioteca" asp-action="Detalhes" asp-route-id="@i.JogoId" class="gc-nome">@i.JogoNome</a>
+            }
+            else
+            {
+                <span class="gc-nome">@i.JogoNome</span>
+            }
+
+            <span class="gc-preco">@i.Preco.ToString("C")</span>
+        </div>
+    }
+
+    <div class="gc-linha"><span>Subtotal</span><span>@subtotal.ToString("C")</span></div>
+
+    @if (desconto > 0)
+    {
+        <div class="gc-linha desconto"><span>Desconto</span><span>- @desconto.ToString("C")</span></div>
+    }
+
+    <div class="gc-total">
+        <span>Total pago</span>
+        <strong>@Model.Total.ToString("C")</strong>
+    </div>
+</div>
+
+<div class="gc-acoes">
+    <a asp-area="USR" asp-controller="Biblioteca" asp-action="Biblioteca" class="gh-btn">Ir para a biblioteca</a>
+    <a asp-area="USR" asp-controller="Jogos" asp-action="Loja" class="gh-btn secundario">Continuar comprando</a>
+    <a asp-area="USR" asp-controller="Checkout" asp-action="Pedidos" class="gh-btn secundario">Meus pedidos</a>
+</div>

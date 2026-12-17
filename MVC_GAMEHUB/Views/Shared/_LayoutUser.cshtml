@@ -13,8 +13,9 @@
     var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     var acao = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
 
-    var naLoja = ctrl == "Jogos" && acao != "Carrinho" && acao != "FinalizarCompra";
-    var noCarrinho = ctrl == "Jogos" && (acao == "Carrinho" || acao == "FinalizarCompra");
+    var naLoja = ctrl == "Jogos" && acao != "Carrinho";
+    var noCarrinho = (ctrl == "Jogos" && acao == "Carrinho") || (ctrl == "Checkout" && (acao == "Pagamento" || acao == "Finalizar"));
+    var nosPedidos = ctrl == "Checkout" && (acao == "Pedidos" || acao == "Confirmacao");
     var naBiblioteca = ctrl == "Biblioteca";
     var nosChats = ctrl == "Chat";
 }
@@ -36,6 +37,7 @@
                 <a asp-area="USR" asp-controller="Jogos" asp-action="Loja" class="@(naLoja ? "ativo" : "")">Loja</a>
                 <a asp-area="USR" asp-controller="Biblioteca" asp-action="Biblioteca" class="@(naBiblioteca ? "ativo" : "")">Biblioteca</a>
                 <a asp-area="USR" asp-controller="Chat" asp-action="Index" class="@(nosChats ? "ativo" : "")">Chats</a>
+                <a asp-area="USR" asp-controller="Checkout" asp-action="Pedidos" class="@(nosPedidos ? "ativo" : "")">Pedidos</a>
                 <a asp-area="USR" asp-controller="Jogos" asp-action="Carrinho" class="@(noCarrinho ? "ativo" : "")">
                     Carrinho
                     @if (qtd > 0)
