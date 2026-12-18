@@ -38,13 +38,14 @@
         position: relative;
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 14px;
         background: var(--fundo);
-        border: 1px solid var(--borda);
+        border: 2px solid var(--borda);
         border-radius: 12px;
-        padding: 14px;
+        padding: 18px 16px;
         cursor: pointer;
         margin: 0;
+        transition: border-color 0.12s, background 0.12s;
     }
 
         .gp-metodo:hover {
@@ -53,8 +54,7 @@
 
         .gp-metodo.ativo {
             border-color: var(--destaque);
-            background: rgba(124, 77, 255, 0.15);
-            box-shadow: 0 0 0 1px var(--destaque);
+            background: rgba(124, 77, 255, 0.18);
         }
 
         .gp-metodo input {
@@ -63,11 +63,26 @@
             pointer-events: none;
         }
 
-    .gp-icone {
-        font-size: 24px;
-        width: 34px;
-        text-align: center;
+    .gp-radio {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 2px solid var(--borda);
+        flex-shrink: 0;
+        position: relative;
     }
+
+    .gp-metodo.ativo .gp-radio {
+        border-color: var(--destaque);
+    }
+
+        .gp-metodo.ativo .gp-radio::after {
+            content: "";
+            position: absolute;
+            inset: 3px;
+            border-radius: 50%;
+            background: var(--destaque);
+        }
 
     .gp-texto {
         display: flex;
@@ -77,23 +92,30 @@
 
         .gp-texto strong {
             color: var(--texto);
-            font-size: 15px;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
         }
 
         .gp-texto small {
             color: var(--texto-fraco);
             font-size: 12px;
+            margin-top: 2px;
         }
+
+    .gp-metodo.ativo .gp-texto strong {
+        color: #fff;
+    }
 
     .gp-selo {
         position: absolute;
-        top: -9px;
-        right: 10px;
+        top: -10px;
+        right: 12px;
         background: #6ee7a8;
         color: #0a2a1a;
         font-size: 11px;
         font-weight: 800;
-        padding: 2px 8px;
+        padding: 2px 10px;
         border-radius: 20px;
     }
 
@@ -136,15 +158,61 @@
         margin-bottom: 14px;
     }
 
+    .gp-pix {
+        display: flex;
+        gap: 22px;
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    .gp-qr {
+        background: #fff;
+        padding: 12px;
+        border-radius: 12px;
+        flex-shrink: 0;
+    }
+
+        .gp-qr img {
+            display: block;
+            width: 220px;
+            height: 220px;
+            image-rendering: pixelated;
+        }
+
+    .gp-pix-info {
+        flex: 1;
+        min-width: 240px;
+    }
+
+    .gp-pix-valor {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--texto);
+        margin: 4px 0 6px;
+    }
+
+    .gp-pix-livre {
+        background: rgba(124, 77, 255, 0.14);
+        border: 1px solid var(--destaque);
+        color: #d9ccff;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 14px;
+        font-weight: 600;
+        margin: 4px 0 12px;
+    }
+
     .gp-codigo {
         background: var(--fundo);
         border: 1px dashed var(--destaque);
         border-radius: 10px;
         padding: 12px;
         font-family: Consolas, monospace;
-        font-size: 13px;
+        font-size: 12px;
         word-break: break-all;
         color: var(--texto);
+        max-height: 110px;
+        overflow-y: auto;
     }
 
     .gp-copiar {
@@ -265,6 +333,14 @@
             cursor: wait;
         }
 
+    .gp-voltar {
+        display: block;
+        text-align: center;
+        margin-top: 12px;
+        color: var(--texto-fraco);
+        font-size: 13px;
+    }
+
     .gp-seguro {
         color: var(--texto-fraco);
         font-size: 12px;
@@ -312,34 +388,78 @@
                 <div class="gp-metodos">
                     <label class="gp-metodo @(metodoAtual == "pix" ? "ativo" : "")">
                         <input type="radio" name="Metodo" value="pix" @(metodoAtual == "pix" ? "checked" : "") />
-                        <span class="gp-icone">⚡</span>
+                        <span class="gp-radio"></span>
                         <span class="gp-texto"><strong>Pix</strong><small>Aprovação na hora · 5% de desconto</small></span>
                         <span class="gp-selo">-5%</span>
                     </label>
 
                     <label class="gp-metodo @(metodoAtual == "credito" ? "ativo" : "")">
                         <input type="radio" name="Metodo" value="credito" @(metodoAtual == "credito" ? "checked" : "") />
-                        <span class="gp-icone">💳</span>
+                        <span class="gp-radio"></span>
                         <span class="gp-texto"><strong>Cartão de crédito</strong><small>Até @(Model.MaxParcelas)x sem juros</small></span>
                     </label>
 
                     <label class="gp-metodo @(metodoAtual == "debito" ? "ativo" : "")">
                         <input type="radio" name="Metodo" value="debito" @(metodoAtual == "debito" ? "checked" : "") />
-                        <span class="gp-icone">🏦</span>
+                        <span class="gp-radio"></span>
                         <span class="gp-texto"><strong>Cartão de débito</strong><small>Pagamento à vista</small></span>
                     </label>
 
                     <label class="gp-metodo @(metodoAtual == "boleto" ? "ativo" : "")">
                         <input type="radio" name="Metodo" value="boleto" @(metodoAtual == "boleto" ? "checked" : "") />
-                        <span class="gp-icone">📄</span>
+                        <span class="gp-radio"></span>
                         <span class="gp-texto"><strong>Boleto bancário</strong><small>Gerado na hora</small></span>
                     </label>
                 </div>
 
                 <div class="gp-painel" data-metodo="pix">
-                    <p class="gp-nota">Copie o código abaixo e pague no app do seu banco. Neste ambiente de testes, basta confirmar.</p>
-                    <div class="gp-codigo" id="pixCodigo"></div>
-                    <button type="button" class="gp-copiar" id="pixCopiar">Copiar código</button>
+                    @if (Model.PixConfigurado)
+                    {
+                        <div class="gp-pix">
+                            <div class="gp-qr">
+                                <img src="data:image/png;base64,@Html.Raw(Model.PixQrBase64)" alt="QR Code do Pix" />
+                            </div>
+
+                            <div class="gp-pix-info">
+                                <p class="gp-nota">
+                                    Abra o app do seu banco, escolha <strong>Pagar com Pix</strong> e leia o QR Code,
+                                    ou use o código copia e cola.
+                                </p>
+
+                                @if (Model.PixValorLivre)
+                                {
+                                    <div class="gp-pix-livre">Valor livre: você escolhe quanto enviar no app do seu banco.</div>
+                                }
+                                else
+                                {
+                                    <div class="gp-pix-valor">@Model.TotalPix.ToString("C")</div>
+                                }
+
+                                <p class="gp-nota">Beneficiário: <strong>@Model.PixBeneficiario</strong></p>
+                                <div class="gp-codigo" id="pixCodigo">@Model.PixCopiaECola</div>
+                                <button type="button" class="gp-copiar" id="pixCopiar">Copiar código</button>
+
+                                @if (Model.PixValorLivre)
+                                {
+                                    <p class="gp-nota" style="margin-top:14px;">
+                                        Esta é uma loja de demonstração. Para concluir o pedido de teste, clique em <strong>Confirmar pagamento</strong>.
+                                    </p>
+                                }
+                                else
+                                {
+                                    <p class="gp-nota" style="margin-top:14px;">
+                                        Depois de pagar, clique em <strong>Confirmar pagamento</strong>.
+                                    </p>
+                                }
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="gp-nota">Pix de demonstração: o QR Code real ainda não foi configurado. Neste ambiente de testes, basta confirmar.</p>
+                        <div class="gp-codigo" id="pixCodigo"></div>
+                        <button type="button" class="gp-copiar" id="pixCopiar">Copiar código</button>
+                    }
                 </div>
 
                 <div class="gp-painel" data-metodo="credito debito">
@@ -425,9 +545,9 @@
             </div>
 
             <button type="submit" class="gh-btn gp-cta" id="btnConfirmar">Confirmar pagamento</button>
-            <a asp-area="USR" asp-controller="Jogos" asp-action="Carrinho" class="gk-continuar" style="display:block; text-align:center; margin-top:12px; color:var(--texto-fraco); font-size:13px;">← Voltar ao carrinho</a>
+            <a asp-area="USR" asp-controller="Jogos" asp-action="Carrinho" class="gp-voltar">← Voltar ao carrinho</a>
 
-            <div class="gp-seguro">🔒 Pagamento simulado. Os dados do cartão não são salvos.</div>
+            <div class="gp-seguro">Os dados do cartão não são salvos.</div>
         </aside>
     </div>
 </form>
@@ -437,10 +557,10 @@
         (function () {
             var subtotal = parseFloat('@Model.Subtotal.ToString("0.00", inv)');
             var pct = @((int)(Pagamentos.DescontoPix * 100));
+            var pixConfigurado = @(Model.PixConfigurado ? "true" : "false");
 
             var form = document.getElementById('formPagamento');
             var radios = document.querySelectorAll('input[name="Metodo"]');
-            var cartoes = document.querySelectorAll('.gp-metodo');
             var paineis = document.querySelectorAll('[data-metodo]');
             var soCredito = document.querySelector('[data-so-credito]');
             var linhaDesconto = document.getElementById('resDescontoLinha');
@@ -496,7 +616,11 @@
 
             var pix = document.getElementById('pixCodigo');
             var boleto = document.getElementById('boletoCodigo');
-            pix.textContent = 'SIMULACAO-PIX-' + aleatorio(28, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789');
+
+            if (!pixConfigurado) {
+                pix.textContent = 'SIMULACAO-PIX-' + aleatorio(28, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789');
+            }
+
             boleto.textContent = 'SIMULADO 00190.00009 ' + aleatorio(5, '0123456789') + '.' + aleatorio(6, '0123456789') +
                 ' ' + aleatorio(5, '0123456789') + '.' + aleatorio(6, '0123456789') + ' 1 ' + aleatorio(14, '0123456789');
 
@@ -508,7 +632,7 @@
                         setTimeout(function () { botaoCopiar.textContent = original; }, 1500);
                     }
                     if (navigator.clipboard && navigator.clipboard.writeText) {
-                        navigator.clipboard.writeText(alvo.textContent).then(feito).catch(function () {});
+                        navigator.clipboard.writeText(alvo.textContent.trim()).then(feito).catch(function () {});
                     }
                 });
             }

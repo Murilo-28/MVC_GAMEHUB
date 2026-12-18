@@ -15,6 +15,12 @@
         public List<CarrinhoItem> Itens { get; set; } = new();
         public PagamentoRequest Dados { get; set; } = new();
 
+        public bool PixConfigurado { get; set; }
+        public bool PixValorLivre { get; set; }
+        public string? PixCopiaECola { get; set; }
+        public string? PixQrBase64 { get; set; }
+        public string? PixBeneficiario { get; set; }
+
         public decimal Subtotal => Itens.Sum(i => i.Preco);
         public decimal TotalPix => Pagamentos.CalcularTotal(Subtotal, "pix");
         public decimal DescontoPix => Subtotal - TotalPix;

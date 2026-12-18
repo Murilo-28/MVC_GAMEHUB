@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using MVC_GAMEHUB.Filters;
 using MVC_GAMEHUB.Models;
+using QRCoder;
 
 namespace MVC_GAMEHUB.Areas.USR.Controllers
 {
@@ -10,10 +11,12 @@ namespace MVC_GAMEHUB.Areas.USR.Controllers
     public class CheckoutController : Controller
     {
         private readonly Contexto _context;
+        private readonly IConfiguration _config;
 
-        public CheckoutController(Contexto context)
+        public CheckoutController(Contexto context, IConfiguration config)
         {
             _context = context;
+            _config = config;
         }
 
         public async Task<IActionResult> Pagamento()
@@ -26,7 +29,7 @@ namespace MVC_GAMEHUB.Areas.USR.Controllers
                 return RedirectToAction("Carrinho", "Jogos");
             }
 
-            return View(new PagamentoViewModel { Itens = itens, Dados = new PagamentoRequest() });
+            return View(Montar(itens, new PagamentoRequest()));
         }
 
         [HttpPost]
@@ -49,7 +52,7 @@ namespace MVC_GAMEHUB.Areas.USR.Controllers
                 // Dados sensíveis nunca voltam para a tela.
                 dados.NumeroCartao = null;
                 dados.Cvv = null;
-                return View("Pagamento", new PagamentoViewModel { Itens = itens, Dados = dados });
+                return View("Pagamento", Montar(itens, dados));
             }
 
             var metodo = dados.Metodo!;
@@ -95,18 +98,41 @@ namespace MVC_GAMEHUB.Areas.USR.Controllers
             return View(pedido);
         }
 
-        public async Task<IActionResult> Pedidos()
+        private PagamentoViewModel Montar(List<CarrinhoItem> itens, PagamentoRequest dados)
         {
-            var usuarioId = UsuarioIdLogado();
+            var modelo = new PagamentoViewModel { Itens = itens, Dados = dados };
 
-            var pedidos = await _context.Pedidos
-                .AsNoTracking()
-                .Include(p => p.Itens)
-                .Where(p => p.UsuarioId == usuarioId)
-                .OrderByDescending(p => p.DataPedido)
-                .ToListAsync();
+            var chave = _config["Pix:Chave"];
+            var nome = _config["Pix:Nome"];
+            var cidade = _config["Pix:Cidade"];
 
-            return View(pedidos);
+            if (!string.IsNullOrWhiteSpace(chave) &&
+                !string.IsNullOrWhiteSpace(nome) &&
+                !string.IsNullOrWhiteSpace(cidade))
+            {
+                // Por padrão o valor é livre (a pessoa digita no app do banco).
+                // Para fixar o valor do pedido, use "Pix": { "ValorFixo": true }.
+                var valorFixo = _config.GetValue<bool>("Pix:ValorFixo");
+                var valor = valorFixo ? modelo.TotalPix : 0m;
+
+                var copiaECola = PixPayload.Gerar(chave, nome, cidade, valor);
+
+                modelo.PixConfigurado = true;
+                modelo.PixValorLivre = !valorFixo;
+                modelo.PixCopiaECola = copiaECola;
+                modelo.PixQrBase64 = GerarQrBase64(copiaECola);
+                modelo.PixBeneficiario = nome.Trim();
+            }
+
+            return modelo;
+        }
+
+        private static string GerarQrBase64(string conteudo)
+        {
+            var gerador = new QRCodeGenerator();
+            var dados = gerador.CreateQrCode(conteudo, QRCodeGenerator.ECCLevel.M);
+            var png = new PngByteQRCode(dados).GetGraphic(10);
+            return Convert.ToBase64String(png);
         }
 
         private void Validar(PagamentoRequest dados, decimal subtotal)

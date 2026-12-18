@@ -82,9 +82,38 @@ namespace MVC_GAMEHUB.Areas.USR.Controllers
 
         public async Task<IActionResult> Detalhes(int id)
         {
-            var jogo = await _context.Jogos.FindAsync(id);
+            var jogo = await _context.Jogos
+                .AsNoTracking()
+                .Include(j => j.Conquistas)
+                .FirstOrDefaultAsync(j => j.Id == id);
+
             if (jogo == null) return NotFound();
-            return View(jogo);
+
+            var comprados = await IdsComprados(UsuarioIdLogado());
+            var compras = await _context.PedidoItens.CountAsync(i => i.JogoId == id);
+
+            var relacionados = new List<Jogo>();
+            if (!string.IsNullOrWhiteSpace(jogo.Categoria))
+            {
+                relacionados = await _context.Jogos
+                    .AsNoTracking()
+                    .Where(j => j.Categoria == jogo.Categoria && j.Id != id)
+                    .OrderBy(j => j.Nome)
+                    .Take(4)
+                    .ToListAsync();
+            }
+
+            var modelo = new JogoDetalhesViewModel
+            {
+                Jogo = jogo,
+                Compras = compras,
+                Comprado = comprados.Contains(id),
+                NoCarrinho = LerCarrinho().Any(c => c.JogoId == id),
+                Conquistas = jogo.Conquistas.OrderBy(c => c.Id).ToList(),
+                Relacionados = relacionados
+            };
+
+            return View(modelo);
         }
 
         [HttpPost]

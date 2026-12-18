@@ -1,78 +1,546 @@
-﻿@model MVC_GAMEHUB.Models.Jogo
+﻿@model JogoDetalhesViewModel
 @{
-    ViewData["Title"] = @Model.Nome;
-    Layout = "~/Views/Shared/_LayoutUser.cshtml";
+    var jogo = Model.Jogo;
+    ViewData["Title"] = jogo.Nome;
+
+    var hue = (jogo.Id * 57) % 360;
+    var retorno = Context.Request.Path.ToString() + Context.Request.QueryString.ToString();
+
+    var gratis = jogo.Preco <= 0;
+    var totalPix = Pagamentos.CalcularTotal(jogo.Preco, "pix");
+    var parcelas = Pagamentos.MaxParcelas(jogo.Preco);
+    var pontos = Model.Conquistas.Sum(c => c.Pontos);
 }
 
-<div style="background:#1a0f2e; min-height:100vh;">
+<style>
+    .gj-voltar {
+        display: inline-block;
+        margin-bottom: 14px;
+        color: var(--texto-fraco);
+        font-size: 14px;
+    }
 
-    <!-- Banner -->
-    <div style="position:relative; width:100%; height:380px; overflow:hidden;">
-        <img src="@(string.IsNullOrEmpty(Model.ImagemUrl) ? "/images/no-image.jpg" : Model.ImagemUrl)"
-             style="width:100%; height:100%; object-fit:cover; filter:brightness(0.55);" />
-        <div style="position:absolute; inset:0; background:linear-gradient(to right, rgba(15,10,30,0.95) 35%, transparent 100%);"></div>
-        <div style="position:absolute; bottom:36px; left:48px;">
-            <div style="color:#c9b8ff; font-size:32px; font-weight:800;">@Model.Nome</div>
-            <div style="color:#a78bfa; font-size:14px; margin-top:6px;">@Model.Categoria</div>
-            <div style="margin-top:20px;">
-                <span style="color:#a78bfa; font-size:22px; font-weight:800;">R$ @Model.Preco.ToString("F2")</span>
-            </div>
+    .gj-hero {
+        position: relative;
+        height: 280px;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid var(--borda);
+    }
+
+        .gj-hero img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .gj-hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(15, 15, 26, 0.96), rgba(15, 15, 26, 0.15) 70%);
+        }
+
+    .gj-hero-texto {
+        position: absolute;
+        left: 26px;
+        right: 26px;
+        bottom: 22px;
+        z-index: 1;
+    }
+
+        .gj-hero-texto h1 {
+            margin: 10px 0 8px;
+            font-size: 36px;
+            font-weight: 800;
+        }
+
+    .gj-chip {
+        display: inline-block;
+        background: rgba(26, 15, 46, 0.85);
+        border: 1px solid var(--destaque);
+        border-radius: 20px;
+        padding: 3px 12px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #d9ccff;
+    }
+
+    .gj-sub {
+        color: var(--texto-fraco);
+        font-size: 14px;
+    }
+
+    .gj-app {
+        display: grid;
+        grid-template-columns: 1fr 360px;
+        gap: 24px;
+        align-items: start;
+        margin-top: 24px;
+    }
+
+    .gj-secao {
+        font-size: 18px;
+        font-weight: 800;
+        margin: 0 0 12px;
+    }
+
+    .gj-bloco {
+        margin-bottom: 30px;
+    }
+
+    .gj-texto {
+        color: var(--texto-fraco);
+        line-height: 1.7;
+        white-space: pre-line;
+        margin: 0;
+    }
+
+    .gj-specs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+    }
+
+    .gj-spec {
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 12px;
+        padding: 14px 16px;
+    }
+
+        .gj-spec span {
+            display: block;
+            color: var(--texto-fraco);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .gj-spec strong {
+            display: block;
+            color: var(--texto);
+            margin-top: 4px;
+            font-size: 15px;
+        }
+
+    .gj-conquista {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-bottom: 8px;
+    }
+
+    .gj-conquista-titulo {
+        color: var(--texto);
+        font-weight: 700;
+    }
+
+    .gj-conquista-desc {
+        color: var(--texto-fraco);
+        font-size: 13px;
+    }
+
+    .gj-conquista-pts {
+        color: var(--destaque);
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .gj-rel {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 14px;
+    }
+
+    .gj-rel-card {
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 12px;
+        overflow: hidden;
+        display: block;
+        color: inherit;
+        transition: transform 0.15s, border-color 0.15s;
+    }
+
+        .gj-rel-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--destaque);
+            color: inherit;
+        }
+
+    .gj-rel-capa {
+        height: 90px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .gj-rel-capa img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .gj-rel-corpo {
+        padding: 10px 12px;
+    }
+
+    .gj-rel-nome {
+        color: var(--texto);
+        font-weight: 700;
+        font-size: 14px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        display: block;
+    }
+
+    .gj-rel-preco {
+        color: var(--destaque);
+        font-weight: 800;
+        font-size: 14px;
+        margin-top: 4px;
+    }
+
+    .gj-compra {
+        position: sticky;
+        top: 84px;
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .gj-compra-capa {
+        height: 190px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .gj-compra-capa img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .gj-compra-corpo {
+        padding: 20px;
+    }
+
+    .gj-preco {
+        font-size: 34px;
+        font-weight: 800;
+        color: var(--texto);
+    }
+
+    .gj-preco-dica {
+        color: var(--texto-fraco);
+        font-size: 13px;
+        margin-top: 4px;
+    }
+
+        .gj-preco-dica strong {
+            color: #6ee7a8;
+        }
+
+    .gj-cta {
+        display: block;
+        width: 100%;
+        margin-top: 18px;
+        padding: 14px;
+        border: 0;
+        border-radius: 10px;
+        text-align: center;
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        color: #fff;
+        cursor: pointer;
+        background: linear-gradient(90deg, #7c4dff, #a56bff);
+        box-shadow: 0 6px 18px rgba(124, 77, 255, 0.4);
+        transition: transform 0.12s, filter 0.12s;
+    }
+
+        .gj-cta:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+            color: #fff;
+        }
+
+        .gj-cta.no-carrinho {
+            background: transparent;
+            border: 1px solid var(--destaque);
+            color: #c9b8ff;
+            box-shadow: none;
+        }
+
+            .gj-cta.no-carrinho:hover {
+                background: rgba(124, 77, 255, 0.15);
+            }
+
+        .gj-cta.comprado {
+            background: rgba(110, 231, 168, 0.12);
+            border: 1px solid rgba(110, 231, 168, 0.4);
+            color: #6ee7a8;
+            box-shadow: none;
+            cursor: default;
+        }
+
+            .gj-cta.comprado:hover {
+                transform: none;
+                filter: none;
+                color: #6ee7a8;
+            }
+
+    .gj-sec {
+        display: block;
+        margin-top: 10px;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 700;
+        color: #c9b8ff;
+        padding: 10px;
+        border: 1px solid var(--borda);
+        border-radius: 10px;
+    }
+
+        .gj-sec:hover {
+            border-color: var(--destaque);
+            color: #fff;
+        }
+
+    .gj-info {
+        margin-top: 20px;
+        padding-top: 14px;
+        border-top: 1px solid var(--borda);
+    }
+
+    .gj-info-linha {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 8px 0;
+        font-size: 13px;
+    }
+
+        .gj-info-linha span {
+            color: var(--texto-fraco);
+        }
+
+        .gj-info-linha strong {
+            color: var(--texto);
+            text-align: right;
+        }
+
+    @@media (max-width: 900px) {
+        .gj-app {
+            grid-template-columns: 1fr;
+        }
+
+        .gj-compra {
+            position: static;
+        }
+
+        .gj-hero {
+            height: 220px;
+        }
+
+        .gj-hero-texto h1 {
+            font-size: 28px;
+        }
+    }
+</style>
+
+<a asp-area="USR" asp-controller="Jogos" asp-action="Loja" class="gj-voltar">← Voltar à loja</a>
+
+@if (TempData["Sucesso"] != null)
+{
+    <div class="gh-alerta gh-alerta-sucesso">@TempData["Sucesso"]</div>
+}
+@if (TempData["Aviso"] != null)
+{
+    <div class="gh-alerta gh-alerta-aviso">@TempData["Aviso"]</div>
+}
+
+<div class="gj-hero" style="background: linear-gradient(135deg, hsl(@hue, 65%, 45%), #1a0f2e);">
+    @if (!string.IsNullOrWhiteSpace(jogo.ImagemUrl))
+    {
+        <img src="@jogo.ImagemUrl" alt="@jogo.Nome" />
+    }
+
+    <div class="gj-hero-texto">
+        @if (!string.IsNullOrWhiteSpace(jogo.Categoria))
+        {
+            <span class="gj-chip">@jogo.Categoria</span>
+        }
+        <h1>@jogo.Nome</h1>
+        <div class="gj-sub">
+            @if (!string.IsNullOrWhiteSpace(jogo.Desenvolvedora))
+            {
+                <span>@jogo.Desenvolvedora</span>
+            }
+            @if (jogo.AnoLancamento.HasValue)
+            {
+                <span>@(string.IsNullOrWhiteSpace(jogo.Desenvolvedora) ? "" : " · ")@jogo.AnoLancamento</span>
+            }
         </div>
     </div>
+</div>
 
-    <div class="container" style="padding:32px 16px;">
-        <div class="row">
-            <div class="col-md-8">
-                <div style="color:#c9b8ff; font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:1px; margin-bottom:12px;">Mídia</div>
-                <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:28px;">
-                    @for (int i = 0; i < 3; i++)
-                    {
-                        <div style="border-radius:4px; overflow:hidden; border:1px solid #3a2060;">
-                            <img src="@(string.IsNullOrEmpty(Model.ImagemUrl) ? "/images/no-image.jpg" : Model.ImagemUrl)"
-                                 style="width:100%; height:90px; object-fit:cover; filter:brightness(0.8);" />
+<div class="gj-app">
+    <div>
+        <section class="gj-bloco">
+            <h2 class="gj-secao">Sobre o jogo</h2>
+            <p class="gj-texto">
+                @(string.IsNullOrWhiteSpace(jogo.Descricao)
+                                ? $"Explore o universo de {jogo.Nome}, um jogo da categoria {jogo.Categoria}."
+                                : jogo.Descricao)
+            </p>
+        </section>
+
+        <section class="gj-bloco">
+            <h2 class="gj-secao">Especificações</h2>
+            <div class="gj-specs">
+                <div class="gj-spec">
+                    <span>Desenvolvedora</span>
+                    <strong>@(string.IsNullOrWhiteSpace(jogo.Desenvolvedora) ? "—" : jogo.Desenvolvedora)</strong>
+                </div>
+                <div class="gj-spec">
+                    <span>Lançamento</span>
+                    <strong>@(jogo.AnoLancamento.HasValue? jogo.AnoLancamento.Value.ToString() : "—")</strong>
+                </div>
+                <div class="gj-spec">
+                    <span>Categoria</span>
+                    <strong>@(string.IsNullOrWhiteSpace(jogo.Categoria) ? "—" : jogo.Categoria)</strong>
+                </div>
+                <div class="gj-spec">
+                    <span>Tamanho</span>
+                    <strong>@(jogo.TamanhoGb.HasValue? jogo.TamanhoGb.Value.ToString("0.##") + " GB" : "—")</strong>
+                </div>
+            </div>
+        </section>
+
+        @if (!string.IsNullOrWhiteSpace(jogo.RequisitosMinimos))
+        {
+            <section class="gj-bloco">
+                <h2 class="gj-secao">Requisitos mínimos</h2>
+                <p class="gj-texto">@jogo.RequisitosMinimos</p>
+            </section>
+        }
+
+        @if (Model.Conquistas.Any())
+        {
+            <section class="gj-bloco">
+                <h2 class="gj-secao">Conquistas · @Model.Conquistas.Count @(Model.Conquistas.Count == 1 ? "conquista" : "conquistas") · @pontos pontos</h2>
+
+                @foreach (var c in Model.Conquistas)
+                {
+                    <div class="gj-conquista">
+                        <div>
+                            <div class="gj-conquista-titulo">@c.Titulo</div>
+                            @if (!string.IsNullOrWhiteSpace(c.Descricao))
+                            {
+                                <div class="gj-conquista-desc">@c.Descricao</div>
+                            }
                         </div>
+                        <span class="gj-conquista-pts">@c.Pontos pts</span>
+                    </div>
+                }
+            </section>
+        }
+
+        @if (Model.Relacionados.Any())
+        {
+            <section class="gj-bloco">
+                <h2 class="gj-secao">Mais jogos de @jogo.Categoria</h2>
+
+                <div class="gj-rel">
+                    @foreach (var r in Model.Relacionados)
+                    {
+                        var hueR = (r.Id * 57) % 360;
+
+                        <a asp-area="USR" asp-controller="Jogos" asp-action="Detalhes" asp-route-id="@r.Id" class="gj-rel-card">
+                            <div class="gj-rel-capa" style="background: linear-gradient(135deg, hsl(@hueR, 65%, 45%), #1a0f2e);">
+                                @if (!string.IsNullOrWhiteSpace(r.ImagemUrl))
+                                {
+                                    <img src="@r.ImagemUrl" alt="@r.Nome" loading="lazy" />
+                                }
+                            </div>
+                            <div class="gj-rel-corpo">
+                                <span class="gj-rel-nome">@r.Nome</span>
+                                <div class="gj-rel-preco">@(r.Preco > 0 ? r.Preco.ToString("C") : "Grátis")</div>
+                            </div>
+                        </a>
                     }
                 </div>
-                <div style="color:#c9b8ff; font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:1px; margin-bottom:10px;">Sobre o jogo</div>
-                <div style="color:#a89cc8; font-size:14px; line-height:1.8; background:#120a24; border:1px solid #3a2060; border-radius:6px; padding:20px;">
-                    Explore o universo de <strong style="color:#c9b8ff;">@Model.Nome</strong> —
-                    um jogo da categoria <strong style="color:#c9b8ff;">@Model.Categoria</strong>.
-                </div>
-            </div>
+            </section>
+        }
+    </div>
 
-            <div class="col-md-4">
-                <div style="background:#120a24; border:1px solid #3a2060; border-radius:6px; overflow:hidden;">
-                    <img src="@(string.IsNullOrEmpty(Model.ImagemUrl) ? "/images/no-image.jpg" : Model.ImagemUrl)"
-                         style="width:100%; height:180px; object-fit:cover;" />
-                    <div style="padding:16px;">
-                        <div style="color:#a78bfa; font-size:22px; font-weight:800; margin-bottom:14px;">
-                            R$ @Model.Preco.ToString("F2")
-                        </div>
-                        <a href="/USR/Jogos/AdicionarCarrinho/@Model.Id"
-                           style="display:block; text-align:center; background:#5c2d91; color:#e0d0ff; border:1px solid #7c4dff; padding:10px; border-radius:4px; text-decoration:none; font-weight:700; font-size:14px; margin-bottom:8px;"
-                           onmouseover="this.style.background='#7c4dff';"
-                           onmouseout="this.style.background='#5c2d91';">
-                            🛒 Adicionar ao Carrinho
-                        </a>
-                        <div style="margin-top:16px; border-top:1px solid #3a2060; padding-top:16px;">
-                            <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #1e1040;">
-                                <span style="color:#6a5a8a; font-size:12px;">Categoria</span>
-                                <span style="color:#c9b8ff; font-size:12px;">@Model.Categoria</span>
-                            </div>
-                            <div style="display:flex; justify-content:space-between; padding:6px 0;">
-                                <span style="color:#6a5a8a; font-size:12px;">Preço</span>
-                                <span style="color:#a78bfa; font-size:12px; font-weight:700;">R$ @Model.Preco.ToString("F2")</span>
-                            </div>
-                        </div>
-                    </div>
+    <aside class="gj-compra">
+        <div class="gj-compra-capa" style="background: linear-gradient(135deg, hsl(@hue, 65%, 45%), #1a0f2e);">
+            @if (!string.IsNullOrWhiteSpace(jogo.ImagemUrl))
+            {
+                <img src="@jogo.ImagemUrl" alt="@jogo.Nome" />
+            }
+        </div>
+
+        <div class="gj-compra-corpo">
+            <div class="gj-preco">@(gratis ? "Grátis" : jogo.Preco.ToString("C"))</div>
+
+            @if (!gratis)
+            {
+                <div class="gj-preco-dica">
+                    <strong>@totalPix.ToString("C")</strong> no Pix (5% de desconto)
+                    @if (parcelas > 1)
+                    {
+                        <br />
+                        <span>ou até @(parcelas)x de @((jogo.Preco / parcelas).ToString("C")) sem juros</span>
+                    }
                 </div>
-                <div style="margin-top:12px;">
-                    <a href="/USR/Jogos/Loja"
-                       style="display:block; text-align:center; background:transparent; color:#a89cc8; border:1px solid #4a2d7a; padding:8px; border-radius:4px; text-decoration:none; font-size:12px;">
-                        ← Voltar à Loja
-                    </a>
-                </div>
+            }
+
+            @if (Model.Comprado)
+            {
+                <span class="gj-cta comprado">✓ Na sua biblioteca</span>
+                <a asp-area="USR" asp-controller="Biblioteca" asp-action="Detalhes" asp-route-id="@jogo.Id" class="gj-sec">Abrir na biblioteca</a>
+            }
+            else if (Model.NoCarrinho)
+            {
+                <a asp-area="USR" asp-controller="Jogos" asp-action="Carrinho" class="gj-cta no-carrinho">Já no carrinho · Ver carrinho</a>
+                <a asp-area="USR" asp-controller="Checkout" asp-action="Pagamento" class="gj-sec">Ir para o pagamento</a>
+            }
+            else
+            {
+                <form asp-area="USR" asp-controller="Jogos" asp-action="AdicionarRapido" method="post">
+                    <input type="hidden" name="id" value="@jogo.Id" />
+                    <input type="hidden" name="retorno" value="@retorno" />
+                    <button type="submit" class="gj-cta">Adicionar ao carrinho</button>
+                </form>
+                <a asp-area="USR" asp-controller="Jogos" asp-action="AdicionarCarrinho" asp-route-id="@jogo.Id" class="gj-sec">Comprar agora</a>
+            }
+
+            <div class="gj-info">
+                <div class="gj-info-linha"><span>Categoria</span><strong>@(string.IsNullOrWhiteSpace(jogo.Categoria) ? "—" : jogo.Categoria)</strong></div>
+                <div class="gj-info-linha"><span>Compras</span><strong>@Model.Compras @(Model.Compras == 1 ? "compra" : "compras")</strong></div>
+                @if (jogo.TamanhoGb.HasValue)
+                {
+                    <div class="gj-info-linha"><span>Tamanho</span><strong>@jogo.TamanhoGb.Value.ToString("0.##") GB</strong></div>
+                }
             </div>
         </div>
-    </div>
+    </aside>
 </div>
